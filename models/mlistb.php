@@ -46,5 +46,30 @@ class mlistb extends Conexion {
 
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Totales de la flota para el dashboard superior de la vista.
+     */
+    public function resumen() {
+        $con = $this->get_conexion();
+
+        $sql = "
+            SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN estado = 'activa' THEN 1 ELSE 0 END), 0) AS activas,
+                COALESCE(SUM(CASE WHEN estado = 'inactiva' THEN 1 ELSE 0 END), 0) AS inactivas,
+                COALESCE(SUM(CASE WHEN estado = 'mantenimiento' THEN 1 ELSE 0 END), 0) AS mantenimiento
+            FROM buseta
+        ";
+
+        $row = $con->query($sql)->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'total'         => (int)($row['total'] ?? 0),
+            'activas'       => (int)($row['activas'] ?? 0),
+            'inactivas'     => (int)($row['inactivas'] ?? 0),
+            'mantenimiento' => (int)($row['mantenimiento'] ?? 0)
+        ];
+    }
 }
 ?>

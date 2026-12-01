@@ -1,4 +1,4 @@
-<div class="dashboard-container">
+<div class="dashboard-container" style="max-width: 100%;">
 
     <header class="dash-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
@@ -10,11 +10,24 @@
         </a>
     </header>
 
-    <div class="card">
+    <div id="ebSinSeleccion" class="card" style="display:none;">
+        <div class="card-body text-center py-5">
+            <div class="alert alert-warning mb-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Selecciona una buseta del listado para editarla.
+            </div>
+            <a href="index.php?pg=listb" class="btn btn-primary">
+                <i class="fas fa-list"></i> Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <div id="ebFormContainer" class="card" style="display:none;">
 
         <div class="card-header">
             <h4>
                 <i class="fas fa-bus"></i> Datos de la Buseta
+                <span id="ebPlacaTitulo" class="badge bg-secondary ms-2"></span>
             </h4>
         </div>
 
@@ -51,7 +64,7 @@
                     <div class="col-md-6">
 
                         <label class="form-label">
-                            Capacidad *
+                            Capacidad de pasajeros *
                         </label>
 
                         <input
@@ -87,7 +100,7 @@
                             </option>
 
                             <option value="mantenimiento">
-                                Mantenimiento
+                                En mantenimiento
                             </option>
 
                         </select>
@@ -130,7 +143,7 @@
 
                 <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="index.php?pg=listb" class="btn btn-secondary">
-                        Volver
+                        <i class="fas fa-arrow-left"></i> Volver al listado
                     </a>
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> Guardar cambios
@@ -164,10 +177,8 @@ async function cargarBusetaEditar() {
 
     if (!id) {
 
-        document.querySelector('#ebMsg').innerHTML =
-            `<div class="alert alert-danger">
-                No se recibió el ID de la buseta.
-            </div>`;
+        document.querySelector('#ebSinSeleccion').style.display = 'block';
+        document.querySelector('#ebFormContainer').style.display = 'none';
 
         return;
     }
@@ -182,19 +193,26 @@ async function cargarBusetaEditar() {
 
     if (!datos.ok) {
 
-        document.querySelector('#ebMsg').innerHTML =
-            `<div class="alert alert-danger">
-                ${datos.msg}
-            </div>`;
+        document.querySelector('#ebSinSeleccion').style.display = 'block';
+        document.querySelector('#ebFormContainer').style.display = 'none';
+
+        document.querySelector('#ebSinSeleccion .alert').innerHTML =
+            '<i class="fas fa-exclamation-triangle me-2"></i>' + datos.msg;
 
         return;
     }
+
+    document.querySelector('#ebSinSeleccion').style.display = 'none';
+    document.querySelector('#ebFormContainer').style.display = 'block';
 
 
     document.querySelector('#ebId').value =
         datos.buseta.id_buseta;
 
     document.querySelector('#ebPlaca').value =
+        datos.buseta.placa;
+
+    document.querySelector('#ebPlacaTitulo').textContent =
         datos.buseta.placa;
 
     document.querySelector('#ebCap').value =

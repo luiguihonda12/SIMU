@@ -19,9 +19,13 @@ try {
         $_GET['buscar'] ?? ''
     );
 
+    $data = $m->listar($buscar);
+
     echo json_encode([
         'ok' => true,
-        'data' => $m->listar($buscar)
+        'data' => $data,
+        'total' => count($data),
+        'resumen' => $m->resumen()
     ]);
 
 } catch (Throwable $e) {
@@ -29,7 +33,8 @@ try {
     echo json_encode([
         'ok' => false,
         'msg' => $e->getMessage(),
-        'data' => []
+        'data' => [],
+        'total' => 0
     ]);
 }
 ?>

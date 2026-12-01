@@ -140,7 +140,7 @@ header.barsup {
 }
 
 .badge-simu-version {
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     background: rgba(16, 185, 129, 0.16);
@@ -1519,5 +1519,86 @@ html.dark-mode .progress {
         width: 40px !important;
         height: 48px !important;
         font-size: 1.15rem !important;
+    }
+}
+
+/* ==========================================================================
+   ANCHO COMPLETO DEL ÁREA DE CONTENIDO
+   Todas las pantallas internas del sistema aprovechan el espacio disponible
+   y conservan el comportamiento responsive en cualquier dispositivo.
+   ========================================================================== */
+
+.dashboard-container,
+.perfil-usuario,
+.vista-usuario,
+.editar-usuario,
+.editar-conductor,
+.pqrs-detail,
+.pqrs-new,
+.gpqrs-container,
+.registration-container {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Las tarjetas y tablas nunca generan desbordamiento horizontal. */
+.dashboard-container > *,
+.perfil-usuario > *,
+.vista-usuario > *,
+.editar-usuario > *,
+.editar-conductor > *,
+.pqrs-detail > *,
+.pqrs-new > *,
+.gpqrs-container > *,
+.registration-container > * {
+    min-width: 0;
+}
+
+.dash-table-card,
+.card,
+.stat-card {
+    max-width: 100%;
+}
+
+.dash-table-card .table-responsive,
+.card .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Las filas de cuatro tarjetas se reparten en 4, 2 o 1 columnas
+   según el espacio disponible, sin dejar celdas vacías. */
+@media (min-width: 1280px) {
+    .dash-stats-row:has(> .stat-card:nth-child(4)) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 576px) and (max-width: 1279.98px) {
+    .dash-stats-row:has(> .stat-card:nth-child(4)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* En pantallas táctiles los formularios y botones ocupan el ancho útil. */
+@media (max-width: 767.98px) {
+    .dash-header {
+        width: 100%;
+    }
+
+    .dash-header > div,
+    .dash-header .btn {
+        width: 100%;
+    }
+
+    .dash-header .btn {
+        justify-content: center;
+    }
+
+    .dash-stats-row {
+        grid-template-columns: 1fr;
     }
 }

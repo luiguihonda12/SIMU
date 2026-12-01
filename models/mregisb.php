@@ -44,11 +44,12 @@ class mregisb extends Conexion {
                 (placa, capacidad, estado, id_ruta, id_empresa)
                 VALUES (:placa, :capacidad, :estado, :id_ruta, :id_empresa)";
         $st = $con->prepare($sql);
+        $idRuta = !empty($datos['id_ruta']) ? $datos['id_ruta'] : null;
         return $st->execute([
             ':placa'      => $datos['placa'],
             ':capacidad'  => $datos['capacidad'],
             ':estado'     => $datos['estado'],
-            ':id_ruta'    => $datos['id_ruta'],
+            ':id_ruta'    => $idRuta,
             ':id_empresa' => $datos['id_empresa']
         ]);
     }

@@ -25,6 +25,36 @@ if (file_exists("controllers/cDashboard.php")) {
                 <span class="stat-label">Usuarios Registrados</span>
             </div>
         </div>
+
+        <a href="index.php?pg=listb" class="stat-card" style="text-decoration:none; color:inherit;">
+            <div class="stat-icon" style="background:rgba(40,167,69,0.15); color:#28a745;">
+                <i class="fas fa-bus"></i>
+            </div>
+            <div>
+                <span class="stat-value"><?=$totalBusetasActivas;?></span>
+                <span class="stat-label">Busetas Activas</span>
+            </div>
+        </a>
+
+        <a href="index.php?pg=listb" class="stat-card" style="text-decoration:none; color:inherit;">
+            <div class="stat-icon" style="background:rgba(255,193,7,0.15); color:#ffc107;">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div>
+                <span class="stat-value"><?=$totalBusetasMantenimiento;?></span>
+                <span class="stat-label">Busetas en Mantenimiento</span>
+            </div>
+        </a>
+
+        <a href="index.php?pg=listb" class="stat-card" style="text-decoration:none; color:inherit;">
+            <div class="stat-icon" style="background:rgba(23,162,184,0.15); color:#17a2b8;">
+                <i class="fas fa-route"></i>
+            </div>
+            <div>
+                <span class="stat-value"><?=$totalRutas;?></span>
+                <span class="stat-label">Rutas Registradas</span>
+            </div>
+        </a>
     </div>
 
     <!-- Filtro por rol -->
@@ -76,7 +106,7 @@ if (file_exists("controllers/cDashboard.php")) {
                                         data-nombre="<?=htmlspecialchars($u['nombre'] . ' ' . $u['apellidos']);?>"
                                         title="Eliminar usuario"
                                     >
-                                        <i class="fas fa-trash"></i>
+                                        <i class="fas fa-trash"></i> Eliminar
                                     </button>
                                 </td>
                             </tr>

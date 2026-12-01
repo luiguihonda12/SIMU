@@ -104,5 +104,29 @@ class mgesr extends Conexion {
 
         return $st->execute([':id' => $id]);
     }
+
+    // Totales para el dashboard superior de la vista de roles
+    public function resumen() {
+        $con = $this->get_conexion();
+
+        $totalRoles = (int)$con->query(
+            "SELECT COUNT(*) AS total FROM rol"
+        )->fetch(PDO::FETCH_ASSOC)['total'];
+
+        $rolesEnUso = (int)$con->query(
+            "SELECT COUNT(DISTINCT id_rol) AS total FROM usuario"
+        )->fetch(PDO::FETCH_ASSOC)['total'];
+
+        $totalUsuarios = (int)$con->query(
+            "SELECT COUNT(*) AS total FROM usuario"
+        )->fetch(PDO::FETCH_ASSOC)['total'];
+
+        return [
+            'roles'          => $totalRoles,
+            'en_uso'         => $rolesEnUso,
+            'sin_asignar'    => max(0, $totalRoles - $rolesEnUso),
+            'usuarios'       => $totalUsuarios
+        ];
+    }
 }
 ?>

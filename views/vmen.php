@@ -354,7 +354,9 @@ $esCliente = ($idRolSesion === 3);
                 [
                     'conductor',
                     'dashboardConductor',
-                    'editarConductor'
+                    'editarConductor',
+                    'miCarnet',
+                    'micarnet'
                 ]
             ) ? 'open' : ''; ?>">
 
@@ -410,6 +412,20 @@ $esCliente = ($idRolSesion === 3);
                     </a>
 
 
+                    <!-- Mi carné (Conductor) -->
+
+                    <a href="index.php?pg=miCarnet" class="sidebar-subitem
+                    <?= ($currentPage == 'miCarnet' || $currentPage == 'micarnet') ? 'active' : ''; ?>">
+
+                        <i class="fas fa-id-badge"></i>
+
+                        <span>
+                            Mi carné
+                        </span>
+
+                    </a>
+
+
                     <!-- VISTA 18 (solo Administrador) -->
 
                     <?php if ($esAdmin) { ?>
@@ -427,6 +443,104 @@ $esCliente = ($idRolSesion === 3);
 
                     <?php } ?>
 
+
+                </div>
+
+            </div>
+
+        <?php } ?>
+
+
+
+        <!-- =================================================
+             PERSONAL Y CARNÉS (solo Administrador)
+             ================================================= -->
+
+        <?php if ($esAdmin) { ?>
+
+            <div class="sidebar-dropdown
+            <?= in_array(
+                $currentPage,
+                [
+                    'listadoTrabajadores',
+                    'perlis',
+                    'registrarTrabajador',
+                    'perreg',
+                    'solicitudesFoto',
+                    'fotos',
+                    'escanearCarnet',
+                    'escan'
+                ]
+            ) ? 'open' : ''; ?>">
+
+                <button type="button" class="sidebar-dropdown-btn">
+
+                    <span class="nav-item-content">
+
+                        <span class="nav-item-icon">
+                            <i class="fas fa-id-card"></i>
+                        </span>
+
+                        <span>
+                            Personal y carnés
+                        </span>
+
+                    </span>
+
+
+                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+
+                </button>
+
+
+                <div class="sidebar-dropdown-content">
+
+                    <a href="index.php?pg=listadoTrabajadores" class="sidebar-subitem
+                    <?= in_array($currentPage, ['listadoTrabajadores', 'perlis']) ? 'active' : ''; ?>">
+
+                        <i class="fas fa-users"></i>
+
+                        <span>
+                            Listado de trabajadores
+                        </span>
+
+                    </a>
+
+
+                    <a href="index.php?pg=registrarTrabajador" class="sidebar-subitem
+                    <?= in_array($currentPage, ['registrarTrabajador', 'perreg']) ? 'active' : ''; ?>">
+
+                        <i class="fas fa-user-plus"></i>
+
+                        <span>
+                            Registrar trabajador
+                        </span>
+
+                    </a>
+
+
+                    <a href="index.php?pg=solicitudesFoto" class="sidebar-subitem
+                    <?= in_array($currentPage, ['solicitudesFoto', 'fotos']) ? 'active' : ''; ?>">
+
+                        <i class="fas fa-camera-retro"></i>
+
+                        <span>
+                            Solicitudes de foto
+                        </span>
+
+                    </a>
+
+
+                    <a href="index.php?pg=escanearCarnet" class="sidebar-subitem
+                    <?= in_array($currentPage, ['escanearCarnet', 'escan']) ? 'active' : ''; ?>">
+
+                        <i class="fas fa-barcode"></i>
+
+                        <span>
+                            Escanear carné
+                        </span>
+
+                    </a>
 
                 </div>
 
@@ -497,7 +611,7 @@ $esCliente = ($idRolSesion === 3);
                     <!-- VISTA 20 -->
 
                     <a href="index.php?pg=listadoBusetas" class="sidebar-subitem
-                    <?= ($currentPage == 'listadoBusetas') ? 'active' : ''; ?>">
+                    <?= in_array($currentPage, ['listadoBusetas', 'editarBusetas', 'cambiarEstadoBusetas']) ? 'active' : ''; ?>">
 
                         <i class="fas fa-list"></i>
 
@@ -508,32 +622,8 @@ $esCliente = ($idRolSesion === 3);
                     </a>
 
 
-                    <!-- VISTA 21 -->
-
-                    <a href="index.php?pg=editarBusetas" class="sidebar-subitem
-                    <?= ($currentPage == 'editarBusetas') ? 'active' : ''; ?>">
-
-                        <i class="fas fa-edit"></i>
-
-                        <span>
-                            Editar Busetas
-                        </span>
-
-                    </a>
-
-
-                    <!-- VISTA 22 -->
-
-                    <a href="index.php?pg=cambiarEstadoBusetas" class="sidebar-subitem
-                    <?= ($currentPage == 'cambiarEstadoBusetas') ? 'active' : ''; ?>">
-
-                        <i class="fas fa-toggle-on"></i>
-
-                        <span>
-                            Cambiar Estado Busetas
-                        </span>
-
-                    </a>
+                    <!-- VISTA 21 / 22: Editar Busetas y Cambiar Estado Busetas se
+                         abren desde las acciones del listado, no en el menú lateral -->
 
 
                     <!-- VISTA 23 -->

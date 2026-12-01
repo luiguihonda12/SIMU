@@ -51,6 +51,17 @@ $allowedPages = [
     'reporb' => 'views/vreporb.php',
     'gestionRoles' => 'views/vgesr.php',
     'gesr' => 'views/vgesr.php',
+    // Personal y carnés
+    'listadoTrabajadores' => 'views/vperlis.php',
+    'perlis' => 'views/vperlis.php',
+    'registrarTrabajador' => 'views/vperreg.php',
+    'perreg' => 'views/vperreg.php',
+    'solicitudesFoto' => 'views/vfotos.php',
+    'fotos' => 'views/vfotos.php',
+    'escanearCarnet' => 'views/vescan.php',
+    'escan' => 'views/vescan.php',
+    'miCarnet' => 'views/vmicar.php',
+    'micarnet' => 'views/vmicar.php',
     // Rutas y Horarios
     'registrarParaderos' => 'views/vrepar.php',
     'edicionRuta' => 'views/vmodru.php',
@@ -87,7 +98,9 @@ $paginasConductor = [
     'dashboardConductor',
     'perfilUsuario',
     'vistaUsuario',
-    'editarUsuario'
+    'editarUsuario',
+    'miCarnet',
+    'micarnet'
 ];
 
 $paginasCliente = [
@@ -99,7 +112,9 @@ $paginasCliente = [
     'nuevaPQRS',
     'perfilUsuario',
     'vistaUsuario',
-    'editarUsuario'
+    'editarUsuario',
+    'miCarnet',
+    'micarnet'
 ];
 
 function paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasCliente)
@@ -174,9 +189,9 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     <script src="https://cdn.datatables.net/2.0.0/js/dataTables.bootstrap5.js"></script>
 
     <!-- Hojas de Estilo del Menú, General y Tema Moderno -->
-    <link rel="stylesheet" type="text/css" href="css/menu.css?v=2">
-    <link rel="stylesheet" type="text/css" href="css/style.css?v=4">
-    <link rel="stylesheet" type="text/css" href="css/modern.css?v=4">
+    <link rel="stylesheet" type="text/css" href="css/menu.css?v=3">
+    <link rel="stylesheet" type="text/css" href="css/style.css?v=5">
+    <link rel="stylesheet" type="text/css" href="css/modern.css?v=8">
 
     <!-- Aplica el modo oscuro guardado antes de renderizar (evita parpadeo) -->
     <script>
@@ -261,7 +276,8 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     <?php include 'views/footer.php'; ?>
 
     <!-- Scripts Bootstrap y Validaciones SIMU -->
-    <script src="js/code.js?v=3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/code.js?v=4"></script>
     <script src="js/valida.js?v=3"></script>
 </body>
 

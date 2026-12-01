@@ -1,4 +1,4 @@
-<div class="dashboard-container">
+<div class="dashboard-container" style="max-width: 100%;">
 
     <header class="dash-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
@@ -34,29 +34,41 @@
                         <input
                             type="text"
                             name="placa"
+                            id="rbPlaca"
                             class="form-control"
                             maxlength="20"
-                            placeholder="Ej: ABC-123"
+                            placeholder="Ej: ABC123"
+                            style="color: #aaa;"
+                            onfocus="this.style.color=''"
+                            oninput="this.style.color=''"
                             required
                         >
+                        <div class="form-text">Formato alfanumérico. Ej: ABC123. No se permiten placas repetidas.</div>
+                        <div class="invalid-feedback" id="errPlaca"></div>
 
                     </div>
 
-                    <!-- Capacidad -->
+                    <!-- Capacidad de pasajeros -->
                     <div class="col-md-6">
 
                         <label class="form-label">
-                            Capacidad *
+                            Capacidad de pasajeros *
                         </label>
 
                         <input
                             type="number"
                             name="capacidad"
+                            id="rbCapacidad"
                             min="1"
                             class="form-control"
                             placeholder="Ej: 40"
+                            style="color: #aaa;"
+                            onfocus="this.style.color=''"
+                            oninput="this.style.color=''"
                             required
                         >
+                        <div class="form-text">Número entero mayor a 0. Indica el total de pasajeros que admite el vehículo.</div>
+                        <div class="invalid-feedback" id="errCapacidad"></div>
 
                     </div>
 
@@ -69,6 +81,7 @@
 
                         <select
                             name="estado"
+                            id="rbEstado"
                             class="form-select"
                             required
                         >
@@ -82,25 +95,24 @@
                             </option>
 
                             <option value="mantenimiento">
-                                Mantenimiento
+                                En mantenimiento
                             </option>
 
                         </select>
 
                     </div>
 
-                    <!-- Ruta -->
+                    <!-- Ruta (opcional) -->
                     <div class="col-md-4">
 
                         <label class="form-label">
-                            Ruta *
+                            Ruta (opcional)
                         </label>
 
                         <select
                             name="id_ruta"
                             id="rbRuta"
                             class="form-select"
-                            required
                         >
 
                             <option value="">
@@ -108,6 +120,7 @@
                             </option>
 
                         </select>
+                        <div class="form-text">Puede asignar una ruta después desde el listado.</div>
 
                     </div>
 
@@ -155,6 +168,23 @@
 
 <script>
 
+function limpiarErroresCampos() {
+    document.querySelectorAll('.is-invalid').forEach(function(el) {
+        el.classList.remove('is-invalid');
+    });
+}
+
+function marcarErrorCampo(campo, mensaje) {
+    var el = document.querySelector('[name="' + campo + '"]');
+    if (el) {
+        el.classList.add('is-invalid');
+        var feedback = el.parentElement.querySelector('.invalid-feedback');
+        if (feedback) {
+            feedback.textContent = mensaje;
+        }
+    }
+}
+
 async function cargarDatosBuseta() {
 
     try {
@@ -179,7 +209,7 @@ async function cargarDatosBuseta() {
         const empresa = document.querySelector('#rbEmpresa');
 
         ruta.innerHTML =
-            '<option value="">Seleccione...</option>';
+            '<option value="">Sin ruta asignada</option>';
 
         datos.rutas.forEach(function(item) {
 
@@ -219,6 +249,8 @@ document.querySelector('#frmRegisB')
 
     e.preventDefault();
 
+    limpiarErroresCampos();
+
     const formulario = new FormData(this);
 
     const respuesta = await fetch(
@@ -237,10 +269,12 @@ document.querySelector('#frmRegisB')
         </div>
     `;
 
+    if (!datos.ok && datos.campo) {
+        marcarErrorCampo(datos.campo, datos.msg);
+    }
+
     if (datos.ok) {
-
         this.reset();
-
     }
 
 });

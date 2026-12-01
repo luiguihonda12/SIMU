@@ -1,9 +1,77 @@
-<div class="dashboard-container">
+<?php
+require_once __DIR__ . '/../models/mgesr.php';
+
+$modeloRoles = new mgesr();
+$resumenRoles = $modeloRoles->resumen();
+?>
+
+<style>
+    /* Reparte las tarjetas sin dejar celdas vacías en ninguna resolución. */
+    @media (min-width: 1280px) {
+        .dash-stats-row {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 576px) and (max-width: 1279.98px) {
+        .dash-stats-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .dash-stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-container" style="max-width: 100%;">
 
     <header class="dash-header">
         <h1 class="dash-title"><i class="fas fa-user-shield"></i> Gestión de Roles</h1>
         <p class="dash-subtitle">Crea, edita y administra los roles de acceso del sistema SIMU</p>
     </header>
+
+    <div class="dash-stats-row">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
+                <span class="stat-value" id="dashRolesTotal"><?= (int)$resumenRoles['roles']; ?></span>
+                <span class="stat-label">Roles Registrados</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(34, 197, 94, 0.15); color: #16a34a; box-shadow: none;">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div>
+                <span class="stat-value" id="dashRolesEnUso"><?= (int)$resumenRoles['en_uso']; ?></span>
+                <span class="stat-label">Roles en Uso</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #d97706; box-shadow: none;">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <div>
+                <span class="stat-value" id="dashRolesSinAsignar"><?= (int)$resumenRoles['sin_asignar']; ?></span>
+                <span class="stat-label">Roles sin Asignar</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #2563eb; box-shadow: none;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <span class="stat-value" id="dashUsuariosTotal"><?= (int)$resumenRoles['usuarios']; ?></span>
+                <span class="stat-label">Usuarios con Rol</span>
+            </div>
+        </div>
+    </div>
 
     <div class="dash-table-card mb-4">
         <div class="dash-table-header">
@@ -79,6 +147,23 @@ async function cargarRoles() {
             </div>`;
 
         return;
+    }
+
+
+    if (datos.resumen) {
+
+        document.querySelector('#dashRolesTotal').textContent =
+            datos.resumen.roles;
+
+        document.querySelector('#dashRolesEnUso').textContent =
+            datos.resumen.en_uso;
+
+        document.querySelector('#dashRolesSinAsignar').textContent =
+            datos.resumen.sin_asignar;
+
+        document.querySelector('#dashUsuariosTotal').textContent =
+            datos.resumen.usuarios;
+
     }
 
 

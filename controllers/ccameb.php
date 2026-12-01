@@ -25,13 +25,22 @@ try {
         if ($id <= 0) {
 
             throw new Exception(
-                'ID inválido.'
+                'No se recibió un ID de buseta válido. Selecciona una buseta desde el listado.'
+            );
+        }
+
+        $buseta = $m->obtener($id);
+
+        if (!$buseta) {
+
+            throw new Exception(
+                'La buseta no fue encontrada en el sistema.'
             );
         }
 
         echo json_encode([
             'ok' => true,
-            'buseta' => $m->obtener($id)
+            'buseta' => $buseta
         ]);
 
         exit;
@@ -54,8 +63,14 @@ try {
         $_POST['estado'] ?? '';
 
 
+    if ($id <= 0) {
+
+        throw new Exception(
+            'No se recibió un ID de buseta válido.'
+        );
+    }
+
     if (
-        $id <= 0 ||
         !in_array(
             $estado,
             [
@@ -68,7 +83,7 @@ try {
     ) {
 
         throw new Exception(
-            'Datos inválidos.'
+            'Selecciona un estado válido para la buseta.'
         );
     }
 

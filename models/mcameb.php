@@ -8,11 +8,14 @@ class mcameb extends Conexion {
 
         $sql = "
             SELECT
-                id_buseta,
-                placa,
-                estado
-            FROM buseta
-            WHERE id_buseta = :id
+                b.id_buseta,
+                b.placa,
+                b.estado,
+                r.nombre AS ruta
+            FROM buseta b
+            LEFT JOIN ruta r
+                ON r.id_ruta = b.id_ruta
+            WHERE b.id_buseta = :id
         ";
 
         $st = $con->prepare($sql);

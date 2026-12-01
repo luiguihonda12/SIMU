@@ -210,18 +210,43 @@ document.addEventListener('DOMContentLoaded', function () {
     ) {
 
 
-        /* Abrir sidebar */
+        /* Abrir / cerrar sidebar */
+
+        function cerrarSidebar() {
+
+            sidebar.classList.remove(
+                'show'
+            );
+
+            sidebarOverlay.classList.remove(
+                'show'
+            );
+
+            sidebarToggleBtn.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+        }
+
 
         sidebarToggleBtn.addEventListener(
             'click',
             function () {
 
-                sidebar.classList.add(
-                    'show'
+                const estaAbierto =
+                    sidebar.classList.toggle(
+                        'show'
+                    );
+
+                sidebarOverlay.classList.toggle(
+                    'show',
+                    estaAbierto
                 );
 
-                sidebarOverlay.classList.add(
-                    'show'
+                sidebarToggleBtn.setAttribute(
+                    'aria-expanded',
+                    estaAbierto ? 'true' : 'false'
                 );
 
             }
@@ -232,15 +257,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
         sidebarOverlay.addEventListener(
             'click',
-            function () {
+            cerrarSidebar
+        );
 
-                sidebar.classList.remove(
-                    'show'
-                );
 
-                sidebarOverlay.classList.remove(
-                    'show'
-                );
+        /* Cerrar sidebar con la tecla ESC */
+
+        document.addEventListener(
+            'keydown',
+            function (event) {
+
+                if (event.key === 'Escape') {
+
+                    cerrarSidebar();
+
+                }
 
             }
         );
@@ -259,17 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 link.addEventListener(
                     'click',
-                    function () {
-
-                        sidebar.classList.remove(
-                            'show'
-                        );
-
-                        sidebarOverlay.classList.remove(
-                            'show'
-                        );
-
-                    }
+                    cerrarSidebar
                 );
 
             }

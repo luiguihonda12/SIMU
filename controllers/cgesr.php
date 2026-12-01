@@ -21,7 +21,8 @@ try {
 
         echo json_encode([
             'ok' => true,
-            'data' => $m->listar()
+            'data' => $m->listar(),
+            'resumen' => $m->resumen()
         ]);
 
         exit;

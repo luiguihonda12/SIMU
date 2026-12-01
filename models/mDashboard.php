@@ -53,4 +53,31 @@ class mDashboard extends Conexion {
 
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function getTotalBusetasActivas() {
+        $con = $this->get_conexion();
+        $sql = "SELECT COUNT(*) AS total FROM buseta WHERE estado = 'activa'";
+        $st = $con->prepare($sql);
+        $st->execute();
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        return (int)$row['total'];
+    }
+
+    public function getTotalBusetasMantenimiento() {
+        $con = $this->get_conexion();
+        $sql = "SELECT COUNT(*) AS total FROM buseta WHERE estado = 'mantenimiento'";
+        $st = $con->prepare($sql);
+        $st->execute();
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        return (int)$row['total'];
+    }
+
+    public function getTotalRutas() {
+        $con = $this->get_conexion();
+        $sql = "SELECT COUNT(*) AS total FROM ruta";
+        $st = $con->prepare($sql);
+        $st->execute();
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        return (int)$row['total'];
+    }
 }
