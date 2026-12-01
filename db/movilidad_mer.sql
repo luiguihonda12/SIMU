@@ -56,12 +56,13 @@ CREATE TABLE `empresa` (
   `nombre` varchar(120) NOT NULL,
   `nit` varchar(30) NOT NULL,
   `direccion` varchar(150) DEFAULT NULL,
-  `telefono` varchar(20) DEFAULT NULL
+  `telefono` varchar(20) DEFAULT NULL,
+  `correo` varchar(120) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT INTO `empresa` (`id_empresa`, `nombre`, `nit`, `direccion`, `telefono`) VALUES
-(1, 'TransMovil Chia', '900123456', 'Calle 10 # 5-20', '3100000000');
+INSERT INTO `empresa` (`id_empresa`, `nombre`, `nit`, `direccion`, `telefono`, `correo`) VALUES
+(1, 'TransMovil Chia', '900123456', 'Calle 10 # 5-20', '3100000000', 'contacto@transmovilchia.gov.co');
 
 
 
@@ -187,11 +188,121 @@ INSERT INTO `usuario` (`id_usuario`, `nombre`, `apellidos`, `correo`, `telefono`
 (2, 'Carlos', 'Ruiz', 'carlos@email.com', '3001234567', '123456', 2),
 (3, 'Ana', 'Torres', 'ana@email.com', '3001234567', '123456', 3);
 
+
+-- ============================================================
+-- MODULO PERSONAL Y CARNES
+-- Cargos, trabajadores, carnes, solicitudes de foto y asistencia
+-- ============================================================
+
+CREATE TABLE `cargo` (
+  `id_cargo` int(11) NOT NULL,
+  `nombre` varchar(80) NOT NULL,
+  `requiere_sangre` tinyint(1) NOT NULL DEFAULT 0,
+  `estado` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `cargo` (`id_cargo`, `nombre`, `requiere_sangre`) VALUES
+(1, 'Conductor', 1),
+(2, 'Despachador', 0),
+(3, 'Personal de mantenimiento', 1),
+(4, 'Personal de oficina', 0),
+(5, 'Supervisor', 0),
+(6, 'Auxiliar administrativo', 0);
+
+CREATE TABLE `trabajador` (
+  `id_trabajador` int(11) NOT NULL,
+  `id_usuario` int(11) DEFAULT NULL,
+  `id_empresa` int(11) NOT NULL,
+  `id_cargo` int(11) NOT NULL,
+  `nombre_completo` varchar(160) NOT NULL,
+  `tipo_documento` varchar(20) NOT NULL DEFAULT 'CC',
+  `documento` varchar(30) NOT NULL,
+  `telefono` varchar(30) DEFAULT NULL,
+  `correo` varchar(120) DEFAULT NULL,
+  `grupo_sanguineo` varchar(5) DEFAULT NULL,
+  `factor_rh` varchar(5) DEFAULT NULL,
+  `direccion` varchar(160) DEFAULT NULL,
+  `estado` enum('activo','inactivo') NOT NULL DEFAULT 'activo',
+  `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `trabajador`
+(`id_trabajador`, `id_usuario`, `id_empresa`, `id_cargo`, `nombre_completo`, `tipo_documento`, `documento`, `telefono`, `correo`, `grupo_sanguineo`, `factor_rh`, `direccion`, `estado`) VALUES
+(1, 2, 1, 1, 'Carlos Ruiz', 'CC', '1.000.000.001', '3001234567', 'carlos@email.com', 'O', '+', 'Calle 10 # 5-20', 'activo'),
+(2, NULL, 1, 2, 'Laura Despacho', 'CC', '1.000.000.002', '3115550000', 'laura.despacho@simu.com', NULL, NULL, 'Carrera 7 # 12-30', 'activo');
+
+CREATE TABLE `carnet` (
+  `id_carnet` int(11) NOT NULL,
+  `id_trabajador` int(11) NOT NULL,
+  `numero_interno` varchar(40) NOT NULL,
+  `codigo_barras` varchar(60) NOT NULL,
+  `foto_oficial` varchar(255) DEFAULT NULL,
+  `fecha_expedicion` date NOT NULL,
+  `fecha_vigencia` date DEFAULT NULL,
+  `estado` enum('activo','anulado') NOT NULL DEFAULT 'activo',
+  `autoridad_nombre` varchar(120) DEFAULT NULL,
+  `autoridad_documento` varchar(30) DEFAULT NULL,
+  `creado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `carnet`
+(`id_carnet`, `id_trabajador`, `numero_interno`, `codigo_barras`, `foto_oficial`, `fecha_expedicion`, `fecha_vigencia`, `estado`, `autoridad_nombre`, `autoridad_documento`) VALUES
+(1, 1, 'CAR-2026-0001', 'SIMU-CAR-0001', NULL, '2026-01-15', '2027-01-15', 'activo', 'Luis Mateus', '1.000.000.100'),
+(2, 2, 'CAR-2026-0002', 'SIMU-CAR-0002', NULL, '2026-02-01', '2027-02-01', 'activo', 'Luis Mateus', '1.000.000.100');
+
+CREATE TABLE `foto_solicitud` (
+  `id_solicitud` int(11) NOT NULL,
+  `id_trabajador` int(11) NOT NULL,
+  `ruta_foto` varchar(255) NOT NULL,
+  `estado` enum('pendiente','aprobada','rechazada') NOT NULL DEFAULT 'pendiente',
+  `motivo_rechazo` varchar(255) DEFAULT NULL,
+  `fecha_solicitud` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_revision` datetime DEFAULT NULL,
+  `id_revisor` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `asistencia` (
+  `id_asistencia` int(11) NOT NULL,
+  `id_trabajador` int(11) NOT NULL,
+  `id_carnet` int(11) NOT NULL,
+  `tipo` enum('entrada','salida') NOT NULL,
+  `fecha_hora` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `id_registrador` int(11) DEFAULT NULL,
+  `observacion` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 ALTER TABLE `buseta`
   ADD PRIMARY KEY (`id_buseta`),
   ADD UNIQUE KEY `placa` (`placa`),
   ADD KEY `fk_buseta_ruta` (`id_ruta`),
   ADD KEY `fk_buseta_empresa` (`id_empresa`);
+
+ALTER TABLE `cargo`
+  ADD PRIMARY KEY (`id_cargo`),
+  ADD UNIQUE KEY `uk_cargo_nombre` (`nombre`);
+
+ALTER TABLE `trabajador`
+  ADD PRIMARY KEY (`id_trabajador`),
+  ADD UNIQUE KEY `uk_trabajador_documento` (`documento`),
+  ADD UNIQUE KEY `uk_trabajador_usuario` (`id_usuario`),
+  ADD KEY `fk_trabajador_empresa` (`id_empresa`),
+  ADD KEY `fk_trabajador_cargo` (`id_cargo`);
+
+ALTER TABLE `carnet`
+  ADD PRIMARY KEY (`id_carnet`),
+  ADD UNIQUE KEY `uk_carnet_numero` (`numero_interno`),
+  ADD UNIQUE KEY `uk_carnet_codigo` (`codigo_barras`),
+  ADD UNIQUE KEY `uk_carnet_trabajador` (`id_trabajador`);
+
+ALTER TABLE `foto_solicitud`
+  ADD PRIMARY KEY (`id_solicitud`),
+  ADD KEY `fk_foto_trabajador` (`id_trabajador`);
+
+ALTER TABLE `asistencia`
+  ADD PRIMARY KEY (`id_asistencia`),
+  ADD KEY `fk_asistencia_trabajador` (`id_trabajador`),
+  ADD KEY `fk_asistencia_carnet` (`id_carnet`);
 
 ALTER TABLE `conductor`
   ADD PRIMARY KEY (`id_conductor`),
@@ -271,6 +382,36 @@ ALTER TABLE `usuario`
 --
 ALTER TABLE `buseta`
   MODIFY `id_buseta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `cargo`
+--
+ALTER TABLE `cargo`
+  MODIFY `id_cargo` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT de la tabla `trabajador`
+--
+ALTER TABLE `trabajador`
+  MODIFY `id_trabajador` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `carnet`
+--
+ALTER TABLE `carnet`
+  MODIFY `id_carnet` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `foto_solicitud`
+--
+ALTER TABLE `foto_solicitud`
+  MODIFY `id_solicitud` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+--
+-- AUTO_INCREMENT de la tabla `asistencia`
+--
+ALTER TABLE `asistencia`
+  MODIFY `id_asistencia` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- AUTO_INCREMENT de la tabla `conductor`
@@ -357,4 +498,23 @@ ALTER TABLE `rol_empresa`
 
 ALTER TABLE `usuario`
   ADD CONSTRAINT `fk_usuario_rol` FOREIGN KEY (`id_rol`) REFERENCES `rol` (`id_rol`) ON UPDATE CASCADE;
+
+--
+-- Restricciones del modulo Personal y carnes
+--
+ALTER TABLE `trabajador`
+  ADD CONSTRAINT `fk_trabajador_empresa` FOREIGN KEY (`id_empresa`) REFERENCES `empresa` (`id_empresa`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_trabajador_cargo` FOREIGN KEY (`id_cargo`) REFERENCES `cargo` (`id_cargo`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_trabajador_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `carnet`
+  ADD CONSTRAINT `fk_carnet_trabajador` FOREIGN KEY (`id_trabajador`) REFERENCES `trabajador` (`id_trabajador`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `foto_solicitud`
+  ADD CONSTRAINT `fk_foto_trabajador` FOREIGN KEY (`id_trabajador`) REFERENCES `trabajador` (`id_trabajador`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `asistencia`
+  ADD CONSTRAINT `fk_asistencia_trabajador` FOREIGN KEY (`id_trabajador`) REFERENCES `trabajador` (`id_trabajador`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_asistencia_carnet` FOREIGN KEY (`id_carnet`) REFERENCES `carnet` (`id_carnet`) ON DELETE CASCADE ON UPDATE CASCADE;
+
 COMMIT;
