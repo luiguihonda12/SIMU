@@ -4,7 +4,7 @@ $paginaVolver = 'login';
 if (isset($_SESSION['id_usuario'])) {
     $rolSesion = (int)($_SESSION['id_rol'] ?? 0);
     if ($rolSesion === 1) {
-        $paginaVolver = 'dashboard';
+        $paginaVolver = 'menuAdmin';
     } elseif ($rolSesion === 2) {
         $paginaVolver = 'dashboardConductor';
     } elseif ($rolSesion === 3) {

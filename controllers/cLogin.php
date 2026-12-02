@@ -28,7 +28,7 @@ if ($usuarioValido) {
     $_SESSION['rol']        = $usuarioValido['rol'] ?? '';
 
     // Redirección según el rol del usuario
-    $paginaInicio = 'dashboard';
+    $paginaInicio = 'menuAdmin';
 
     if ((int)$usuarioValido['id_rol'] === 2) {
         $paginaInicio = 'dashboardConductor';

@@ -34,6 +34,18 @@ $esCliente = ($idRolSesion === 3);
             V 1.0
         </span>
 
+
+        <button
+            type="button"
+            class="sidebar-collapse-btn"
+            id="sidebarCollapseBtn"
+            aria-label="Ocultar menú"
+            aria-expanded="true"
+            title="Ocultar menú"
+        >
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
     </div>
 
 
@@ -46,91 +58,38 @@ $esCliente = ($idRolSesion === 3);
 
 
         <!-- =================================================
-             GENERAL
+             GENERAL (solo Administrador)
              ================================================= -->
 
-        <div class="sidebar-category">
-            General
-        </div>
+        <?php if ($esAdmin) { ?>
+
+            <div class="sidebar-category">
+                General
+            </div>
 
 
-        <!-- =================================================
-             DASHBOARD
-             VISTAS 15, 25 Y 26
-             ================================================= -->
+            <!-- =================================================
+                 INICIO / PANEL PRINCIPAL (Admin)
+                 ================================================= -->
 
-        <div class="sidebar-dropdown
-            <?= in_array(
-                $currentPage,
-                [
-                    'dashboard',
-                    'menuCliente'
-                ]
-            ) ? 'open' : ''; ?>">
-
-
-            <button type="button" class="sidebar-dropdown-btn">
+            <a href="index.php?pg=menuAdmin" class="nav-item-link
+            <?= ($currentPage === 'menuAdmin') ? 'active' : ''; ?>">
 
                 <span class="nav-item-content">
 
                     <span class="nav-item-icon">
-                        <i class="fas fa-tachometer-alt"></i>
+                        <i class="fas fa-home"></i>
                     </span>
 
                     <span>
-                        Dashboard
+                        Inicio
                     </span>
 
                 </span>
 
+            </a>
 
-                <i class="fas fa-chevron-down dropdown-arrow"></i>
-
-            </button>
-
-
-            <div class="sidebar-dropdown-content">
-
-
-                <!-- VISTA 15 (Administrador y Conductor) -->
-
-                <?php if ($esAdmin || $esConductor) { ?>
-
-                    <a href="index.php?pg=dashboard" class="sidebar-subitem
-                    <?= ($currentPage == 'dashboard') ? 'active' : ''; ?>">
-
-                        <i class="fas fa-chart-pie"></i>
-
-                        <span>
-                            Dashboard
-                        </span>
-
-                    </a>
-
-                <?php } ?>
-
-
-                <!-- VISTA 27 (Administrador y Cliente) -->
-
-                <?php if ($esAdmin || $esCliente) { ?>
-
-                    <a href="index.php?pg=menuCliente" class="sidebar-subitem
-                    <?= ($currentPage == 'menuCliente') ? 'active' : ''; ?>">
-
-                        <i class="fas fa-user"></i>
-
-                        <span>
-                            Menú Inicial Cliente
-                        </span>
-
-                    </a>
-
-                <?php } ?>
-
-
-            </div>
-
-        </div>
+        <?php } ?>
 
 
 
@@ -269,16 +228,13 @@ $esCliente = ($idRolSesion === 3);
 
 
             <!-- =================================================
-                 CREAR USUARIO (Admin)
+                 GESTIÓN DE USUARIOS (Admin)
                  ================================================= -->
 
             <div class="sidebar-dropdown
-            <?= in_array(
-                $currentPage,
-                [
-                    'creaUsu',
-                    'crearUsuario'
-                ]
+            <?= (
+                in_array($currentPage, ['creaUsu', 'crearUsuario']) ||
+                ($currentPage === 'dashboard' && $esAdmin)
             ) ? 'open' : ''; ?>">
 
 
@@ -287,11 +243,11 @@ $esCliente = ($idRolSesion === 3);
                     <span class="nav-item-content">
 
                         <span class="nav-item-icon">
-                            <i class="fas fa-user-plus"></i>
+                            <i class="fas fa-users-cog"></i>
                         </span>
 
                         <span>
-                            Crear Usuario
+                            Gestión de Usuarios
                         </span>
 
                     </span>
@@ -303,6 +259,20 @@ $esCliente = ($idRolSesion === 3);
 
 
                 <div class="sidebar-dropdown-content">
+
+
+                    <!-- DASHBOARD (Administrador) -->
+
+                    <a href="index.php?pg=dashboard" class="sidebar-subitem
+                    <?= ($currentPage == 'dashboard') ? 'active' : ''; ?>">
+
+                        <i class="fas fa-chart-pie"></i>
+
+                        <span>
+                            Dashboard
+                        </span>
+
+                    </a>
 
 
                     <!-- VISTA 13 -->

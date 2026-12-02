@@ -152,13 +152,15 @@ $nombreCompleto = trim($usuario['nombre'] . ' ' . $usuario['apellidos']);
                     Editar Usuario
                 </a>
 
-                <a
-                    href="index.php?pg=miCarnet"
-                    class="pu-btn pu-btn-edit"
-                >
-                    <i class="fas fa-id-card me-1"></i>
-                    Mi carné
-                </a>
+                <?php if ((int)$usuario['id_rol'] !== 3) { ?>
+                    <a
+                        href="index.php?pg=miCarnet"
+                        class="pu-btn pu-btn-edit"
+                    >
+                        <i class="fas fa-id-card me-1"></i>
+                        Mi carné
+                    </a>
+                <?php } ?>
 
             </div>
 

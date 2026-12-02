@@ -34,6 +34,8 @@ $allowedPages = [
     'vistaUsuario' => 'views/vvistausu.php',
     // Menú inicial cliente
     'menuCliente' => 'views/vmenucli.php',
+    // Panel principal administrador
+    'menuAdmin' => 'views/vmenuadmin.php',
     // Conductor
     'conductor' => 'views/vcondu.php',
     'dashboardConductor' => 'views/vdascon.php',
@@ -67,6 +69,15 @@ $allowedPages = [
     'edicionRuta' => 'views/vmodru.php',
     'listadoRutas' => 'views/vlisru.php',
     'registroRutas' => 'views/vregru.php',
+    // Consultas del cliente
+    'consultarRutas' => 'views/vconsul.php',
+    'vconsul' => 'views/vconsul.php',
+    'paraderos' => 'views/vverpara.php',
+    'vverpara' => 'views/vverpara.php',
+    'horarios' => 'views/vconru.php',
+    'vconru' => 'views/vconru.php',
+    'historialViajes' => 'views/vhistovi.php',
+    'vhistovi' => 'views/vhistovi.php',
     // PQRS
     'detallePQRS' => 'views/vdpqrs.php',
     'gestionPQRS' => 'views/vgpqrs.php',
@@ -159,7 +170,7 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     } elseif ($idRol === 3) {
         header("Location: index.php?pg=menuCliente");
     } else {
-        header("Location: index.php?pg=dashboard");
+        header("Location: index.php?pg=menuAdmin");
     }
     exit();
 }
@@ -197,6 +208,9 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     <script>
         if (localStorage.getItem('simu-theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
+        }
+        if (localStorage.getItem('simu-sidebar-collapsed') === '1') {
+            document.documentElement.classList.add('sidebar-collapsed');
         }
     </script>
 </head>
@@ -254,7 +268,7 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
                     $paginaVolver = 'login';
 
                     if ($idRol === 1) {
-                        $paginaVolver = 'dashboard';
+                        $paginaVolver = 'menuAdmin';
                     } elseif ($idRol === 2) {
                         $paginaVolver = 'dashboardConductor';
                     } elseif ($idRol === 3) {

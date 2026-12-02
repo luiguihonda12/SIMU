@@ -1374,6 +1374,79 @@ html.dark-mode .simu-service-card:hover {
 }
 
 /* ==========================================================================
+   PANEL PRINCIPAL ADMINISTRADOR (vmenuadmin)
+   ========================================================================== */
+
+.simu-service-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.79rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--simu-text-muted);
+}
+
+.admin-hub-card {
+    --hub-accent: #00a8cd;
+    --hub-soft: rgba(0, 168, 205, 0.14);
+    align-items: center;
+}
+
+.admin-hub-card .simu-service-icon {
+    background: var(--hub-soft);
+    color: var(--hub-accent);
+}
+
+.admin-hub-card .simu-service-arrow {
+    color: var(--hub-accent);
+    opacity: 0.75;
+}
+
+.admin-hub-card:hover {
+    border-color: var(--hub-accent);
+    color: var(--hub-accent);
+}
+
+.admin-hub-card:hover .simu-service-arrow {
+    color: var(--hub-accent);
+    opacity: 1;
+}
+
+.admin-hub-card--usuarios {
+    --hub-accent: #4f46e5;
+    --hub-soft: rgba(79, 70, 229, 0.14);
+}
+
+.admin-hub-card--conductor {
+    --hub-accent: #0284c7;
+    --hub-soft: rgba(2, 132, 199, 0.14);
+}
+
+.admin-hub-card--personal {
+    --hub-accent: #059669;
+    --hub-soft: rgba(5, 150, 105, 0.14);
+}
+
+.admin-hub-card--busetas {
+    --hub-accent: #d97706;
+    --hub-soft: rgba(217, 119, 6, 0.15);
+}
+
+.admin-hub-card--rutas {
+    --hub-accent: #7c3aed;
+    --hub-soft: rgba(124, 58, 237, 0.14);
+}
+
+.admin-hub-card--pqrs {
+    --hub-accent: #dc2626;
+    --hub-soft: rgba(220, 38, 38, 0.13);
+}
+
+html.dark-mode .simu-service-desc {
+    color: #94a3b8;
+}
+
+
+/* ==========================================================================
    PERFILES, PQRS Y SUB-VISTAS (mejoras de legibilidad y acabado)
    ========================================================================== */
 

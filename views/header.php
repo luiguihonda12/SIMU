@@ -22,7 +22,7 @@ $sesRol     = $_SESSION['rol']        ?? '';
         <?php
             $logoDestino = 'index.php?pg=login';
             if ($sesIdRol === 1) {
-                $logoDestino = 'index.php?pg=dashboard';
+                $logoDestino = 'index.php?pg=menuAdmin';
             } elseif ($sesIdRol === 2) {
                 $logoDestino = 'index.php?pg=dashboardConductor';
             } elseif ($sesIdRol === 3) {
@@ -131,7 +131,8 @@ $sesRol     = $_SESSION['rol']        ?? '';
 
 
                     <!-- =================================================
-                         VISTA 12 - PERFIL USUARIOS
+                         VISTA 12 - PERFIL USUARIO
+                         Visible para todos los roles
                          ================================================= -->
 
                     <a
@@ -148,26 +149,10 @@ $sesRol     = $_SESSION['rol']        ?? '';
                     </a>
 
 
-                    <!-- =================================================
-                         VISTA 14 - EDITAR USUARIO
-                         ================================================= -->
-
-                    <a
-                        href="index.php?pg=editarUsuario"
-                        class="user-dropdown-item"
-                    >
-
-                        <i class="fas fa-user-edit"></i>
-
-                        <span>
-                            Editar Usuario
-                        </span>
-
-                    </a>
-
+                    <?php if ($sesIdRol === 1) { ?>
 
                     <!-- =================================================
-                         VISTA 29 - VISTA USUARIO
+                         VISTA 29 - VISTA USUARIO (solo Administrador)
                          ================================================= -->
 
                     <a
@@ -182,6 +167,8 @@ $sesRol     = $_SESSION['rol']        ?? '';
                         </span>
 
                     </a>
+
+                    <?php } ?>
 
 
                     <div class="user-dropdown-divider"></div>

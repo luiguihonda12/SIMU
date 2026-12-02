@@ -299,6 +299,116 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+    /* ======================================================
+       COLAPSAR SIDEBAR (ESCRITORIO)
+       ====================================================== */
+
+    const sidebarCollapseBtn =
+        document.getElementById(
+            'sidebarCollapseBtn'
+        );
+
+
+    if (sidebarCollapseBtn) {
+
+        const rootElement =
+            document.documentElement;
+
+        const sidebarCollapseIcon =
+            sidebarCollapseBtn.querySelector('i');
+
+
+        function aplicarEstadoSidebar(colapsado) {
+
+            rootElement.classList.toggle(
+                'sidebar-collapsed',
+                colapsado
+            );
+
+            sidebarCollapseBtn.setAttribute(
+                'aria-expanded',
+                colapsado ? 'false' : 'true'
+            );
+
+            sidebarCollapseBtn.setAttribute(
+                'aria-label',
+                colapsado ? 'Mostrar menú' : 'Ocultar menú'
+            );
+
+            sidebarCollapseBtn.setAttribute(
+                'title',
+                colapsado ? 'Mostrar menú' : 'Ocultar menú'
+            );
+
+
+            if (sidebarCollapseIcon) {
+
+                sidebarCollapseIcon.className = colapsado
+                    ? 'fas fa-chevron-right'
+                    : 'fas fa-chevron-left';
+
+            }
+
+        }
+
+
+        /* Restaurar el estado guardado */
+
+        aplicarEstadoSidebar(
+            rootElement.classList.contains(
+                'sidebar-collapsed'
+            )
+        );
+
+
+        sidebarCollapseBtn.addEventListener(
+            'click',
+            function () {
+
+                const colapsado =
+                    !rootElement.classList.contains(
+                        'sidebar-collapsed'
+                    );
+
+                aplicarEstadoSidebar(colapsado);
+
+                localStorage.setItem(
+                    'simu-sidebar-collapsed',
+                    colapsado ? '1' : '0'
+                );
+
+            }
+        );
+
+
+        /* Mostrar el nombre de cada opción al pasar el mouse
+           cuando el sidebar está colapsado. */
+
+        document
+            .querySelectorAll(
+                '.sidebar-dropdown-btn, .sidebar-subitem, .nav-item-link, .sidebar-empty-item'
+            )
+            .forEach(
+                function (elemento) {
+
+                    const etiqueta = elemento
+                        .textContent
+                        .replace(/\s+/g, ' ')
+                        .trim();
+
+
+                    if (etiqueta !== '' && !elemento.title) {
+
+                        elemento.title = etiqueta;
+
+                    }
+
+                }
+            );
+
+    }
+
+
 });
 
 
