@@ -17,8 +17,6 @@ class Mhistovi extends Conexion
         $con = $this->get_conexion();
         $sql = "SELECT p.id_pago,
                        p.fecha,
-                       p.monto,
-                       p.metodo_pago,
                        r.nombre   AS ruta,
                        r.origen,
                        r.destino
@@ -32,15 +30,14 @@ class Mhistovi extends Conexion
     }
 
     /**
-     * Resumen de viajes del usuario: total viajes, monto total, último viaje.
+     * Resumen de viajes del usuario: total viajes y último viaje.
      */
     public function resumen($idUsuario)
     {
         $con = $this->get_conexion();
         $sql = "SELECT
-                    COUNT(*)        AS totalViajes,
-                    COALESCE(SUM(monto), 0) AS montoTotal,
-                    MAX(fecha)      AS ultimoViaje
+                    COUNT(*)   AS totalViajes,
+                    MAX(fecha) AS ultimoViaje
                 FROM pago
                 WHERE id_usuario = :id";
         $st = $con->prepare($sql);

@@ -29,13 +29,6 @@ $resumen = $datHistovi['resumen'];
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
-            <div>
-                <span class="stat-value">$<?= number_format((float)$resumen['montoTotal'], 0, ',', '.'); ?></span>
-                <span class="stat-label">Total gastado</span>
-            </div>
-        </div>
-        <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
             <div>
                 <span class="stat-value"><?= $resumen['ultimoViaje'] ? htmlspecialchars($resumen['ultimoViaje']) : 'Sin viajes'; ?></span>
@@ -58,8 +51,6 @@ $resumen = $datHistovi['resumen'];
                         <th>Ruta</th>
                         <th>Origen</th>
                         <th>Destino</th>
-                        <th>Método de pago</th>
-                        <th>Monto</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,17 +62,11 @@ $resumen = $datHistovi['resumen'];
                                 <td><strong><?= htmlspecialchars($v['ruta']); ?></strong></td>
                                 <td><?= htmlspecialchars($v['origen']); ?></td>
                                 <td><?= htmlspecialchars($v['destino']); ?></td>
-                                <td>
-                                    <span class="badge bg-primary">
-                                        <i class="fas fa-credit-card me-1"></i><?= htmlspecialchars($v['metodo_pago']); ?>
-                                    </span>
-                                </td>
-                                <td><strong>$<?= number_format((float)$v['monto'], 0, ',', '.'); ?></strong></td>
                             </tr>
                         <?php } ?>
                     <?php } else { ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
+                            <td colspan="5" class="text-center text-muted py-4">
                                 <i class="fas fa-info-circle me-2"></i>Aún no tienes viajes registrados en el sistema.
                             </td>
                         </tr>

@@ -74,7 +74,23 @@ CREATE TABLE `empresa_ruta` (
 
 INSERT INTO `empresa_ruta` (`id_empresa`, `id_ruta`) VALUES
 (1, 1),
-(1, 2);
+(1, 2),
+(1, 3),
+(1, 4),
+(1, 5),
+(1, 6),
+(1, 7),
+(1, 8),
+(1, 9),
+(1, 10),
+(1, 11),
+(1, 12),
+(1, 13),
+(1, 14),
+(1, 15),
+(1, 16),
+(1, 17),
+(1, 18);
 
 
 CREATE TABLE `pago` (
@@ -163,8 +179,24 @@ CREATE TABLE `ruta` (
 
 
 INSERT INTO `ruta` (`id_ruta`, `nombre`, `origen`, `destino`, `horario`) VALUES
-(1, 'Ruta Centro', 'Centro', 'Universidad', '08:00:00'),
-(2, 'Ruta Norte', 'Terminal', 'Centro', '09:30:00');
+(1, 'Ruta 01: Terminal de Transporte Chía - Centro Chía', 'Terminal de Transporte Chía', 'Centro Chía', '05:30:00'),
+(2, 'Ruta 02: Centro Chía - La Caro', 'Centro Chía', 'La Caro', '05:45:00'),
+(3, 'Ruta 03: La Caro - Yerbabuena', 'La Caro', 'Yerbabuena', '06:00:00'),
+(4, 'Ruta 04: Terminal de Transporte Chía - Av. Pradilla (Plaza Mayor / Dollar City)', 'Terminal de Transporte Chía', 'Av. Pradilla (Plaza Mayor / Dollar City)', '06:15:00'),
+(5, 'Ruta 05: Av. Pradilla - Centro Chía', 'Av. Pradilla', 'Centro Chía', '06:30:00'),
+(6, 'Ruta 06: Centro Chía - Samaria', 'Centro Chía', 'Samaria', '06:45:00'),
+(7, 'Ruta 07: Terminal de Transporte Chía - Chilacos', 'Terminal de Transporte Chía', 'Chilacos', '07:00:00'),
+(8, 'Ruta 08: Chilacos - Fagua', 'Chilacos', 'Fagua', '07:15:00'),
+(9, 'Ruta 09: Fagua - Tiquiza', 'Fagua', 'Tiquiza', '07:30:00'),
+(10, 'Ruta 10: Terminal de Transporte Chía - Bojacá', 'Terminal de Transporte Chía', 'Bojacá', '07:45:00'),
+(11, 'Ruta 11: Terminal de Transporte Chía - Fonquetá', 'Terminal de Transporte Chía', 'Fonquetá', '08:00:00'),
+(12, 'Ruta 12: Fonquetá - Cerca de Piedra / 20 de Julio', 'Fonquetá', 'Cerca de Piedra / 20 de Julio', '08:15:00'),
+(13, 'Ruta 13: Terminal de Transporte Chía - La Balsa', 'Terminal de Transporte Chía', 'La Balsa', '08:30:00'),
+(14, 'Ruta 14: La Balsa - Guaymaral', 'La Balsa', 'Guaymaral', '08:45:00'),
+(15, 'Ruta 15: Centro Chía - Cajicá', 'Centro Chía', 'Cajicá', '09:00:00'),
+(16, 'Ruta 16: La Caro - Portal 170 (Bogotá)', 'La Caro', 'Portal 170 (Bogotá)', '09:15:00'),
+(17, 'Ruta 17: Variante Chía - Cota - Portal 80 (Bogotá)', 'Variante Chía - Cota', 'Portal 80 (Bogotá)', '09:30:00'),
+(18, 'Ruta 18: Variante Chía - Cota - Cota', 'Variante Chía - Cota', 'Cota', '09:45:00');
 
 
 CREATE TABLE `usuario` (
@@ -447,7 +479,7 @@ ALTER TABLE `rol`
 -- AUTO_INCREMENT de la tabla `ruta`
 --
 ALTER TABLE `ruta`
-  MODIFY `id_ruta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_ruta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT de la tabla `usuario`

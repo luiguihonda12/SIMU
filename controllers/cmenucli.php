@@ -22,4 +22,12 @@ class Cmenucli
             'opciones' => $this->modelo->obtenerOpciones()
         ];
     }
+
+    public function obtenerMapaInicio()
+    {
+        return [
+            'rutas'    => $this->modelo->obtenerRutasMapa(),
+            'busqueda' => trim($_GET['busqueda'] ?? '')
+        ];
+    }
 }
