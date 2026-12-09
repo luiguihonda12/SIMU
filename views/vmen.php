@@ -551,7 +551,9 @@ $renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage
                     'solicitudesFoto',
                     'fotos',
                     'escanearCarnet',
-                    'escan'
+                    'escan',
+                    'gestionRoles',
+                    'gesr'
                 ]
             ) ? 'open' : ''; ?>">
 
@@ -564,7 +566,7 @@ $renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage
                         </span>
 
                         <span>
-                            Personal y carnés
+                            Personal y carnet
                         </span>
 
                     </span>
@@ -619,7 +621,19 @@ $renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage
                         <i class="fas fa-barcode"></i>
 
                         <span>
-                            Escanear carné
+                            Escanear carnet
+                        </span>
+
+                    </a>
+
+
+                    <a href="index.php?pg=gestionRoles" class="sidebar-subitem
+                    <?= in_array($currentPage, ['gestionRoles', 'gesr']) ? 'active' : ''; ?>">
+
+                        <i class="fas fa-user-shield"></i>
+
+                        <span>
+                            Gestión Roles
                         </span>
 
                     </a>
@@ -647,8 +661,7 @@ $renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage
                     'listadoBusetas',
                     'editarBusetas',
                     'cambiarEstadoBusetas',
-                    'reporteBusetas',
-                    'gestionRoles'
+                    'reporteBusetas'
                 ]
             ) ? 'open' : ''; ?>">
 
@@ -717,20 +730,6 @@ $renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage
 
                         <span>
                             Reporte Busetas
-                        </span>
-
-                    </a>
-
-
-                    <!-- VISTA 24 -->
-
-                    <a href="index.php?pg=gestionRoles" class="sidebar-subitem
-                    <?= ($currentPage == 'gestionRoles') ? 'active' : ''; ?>">
-
-                        <i class="fas fa-user-shield"></i>
-
-                        <span>
-                            Gestión Roles
                         </span>
 
                     </a>

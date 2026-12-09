@@ -7,10 +7,12 @@ if (session_status() === PHP_SESSION_NONE) {
 $esAdmin = isset($_SESSION['id_usuario']) && (int)($_SESSION['id_rol'] ?? 0) === 1;
 
 $roles = [];
+$usuariosConductores = [];
 if ($esAdmin) {
     require_once(__DIR__ . "/../models/mUsuario.php");
     $mRol = new mUsuario();
     $roles = $mRol->getRoles();
+    $usuariosConductores = $mRol->getUsuariosConductores();
 }
 ?>
 
@@ -29,43 +31,45 @@ if ($esAdmin) {
         <i class="fas fa-exclamation-circle me-2"></i><span id="regErrorText"></span>
     </div>
 
-    <!-- PASO 1: Datos de Acceso -->
+    <!-- PASO 1: Datos de Acceso / Registro por Rol -->
     <section id="step1" class="reg-step active">
-        <div class="input-row">
-            <div class="input-group">
-                <label for="nombre">Nombre</label>
-                <input type="text" id="nombre" placeholder="Juan">
+        <div id="dynamicRoleFields">
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" placeholder="Juan">
+                </div>
+                <div class="input-group">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" id="apellidos" placeholder="Pérez">
+                </div>
             </div>
-            <div class="input-group">
-                <label for="apellidos">Apellidos</label>
-                <input type="text" id="apellidos" placeholder="Pérez">
-            </div>
-        </div>
 
-        <div class="input-group">
-            <label for="email">Correo electrónico</label>
-            <input type="email" id="email" placeholder="correo@ejemplo.com">
-        </div>
-
-        <div class="input-group">
-            <label for="telefono">Teléfono <span class="text-muted font-normal">(Opcional)</span></label>
-            <input type="tel" id="telefono" placeholder="300 123 4567">
-        </div>
-        
-        <div class="input-group">
-            <label for="pass">Contraseña</label>
-            <div class="password-wrapper">
-                <input type="password" id="pass" placeholder="Mín. 6 caracteres">
-                <i class="fas fa-eye eye-toggle" id="toggleIcon"></i>
+            <div class="input-group">
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" placeholder="correo@ejemplo.com">
             </div>
-            <div class="strength-meter"><div id="strengthBar"></div></div>
-            <small id="strengthText">Seguridad: Baja</small>
-            <ul class="list-unstyled small mt-2 mb-0" id="reqClave">
-                <li id="reqLong" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Mínimo 6 caracteres</li>
-                <li id="reqMayus" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Al menos una letra mayúscula</li>
-                <li id="reqNums" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Mínimo 2 números</li>
-                <li id="reqSimb" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Al menos un símbolo (! @ # $ %)</li>
-            </ul>
+
+            <div class="input-group">
+                <label for="telefono">Teléfono <span class="text-muted font-normal">(Opcional)</span></label>
+                <input type="tel" id="telefono" placeholder="300 123 4567">
+            </div>
+            
+            <div class="input-group">
+                <label for="pass">Contraseña</label>
+                <div class="password-wrapper">
+                    <input type="password" id="pass" placeholder="Mín. 6 caracteres">
+                    <i class="fas fa-eye eye-toggle" id="toggleIcon"></i>
+                </div>
+                <div class="strength-meter"><div id="strengthBar"></div></div>
+                <small id="strengthText">Seguridad: Baja</small>
+                <ul class="list-unstyled small mt-2 mb-0" id="reqClave">
+                    <li id="reqLong" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Mínimo 6 caracteres</li>
+                    <li id="reqMayus" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Al menos una letra mayúscula</li>
+                    <li id="reqNums" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Mínimo 2 números</li>
+                    <li id="reqSimb" class="text-muted"><i class="fas fa-circle-xmark me-1"></i>Al menos un símbolo (! @ # $ %)</li>
+                </ul>
+            </div>
         </div>
 
         <div class="input-group">
@@ -73,7 +77,11 @@ if ($esAdmin) {
                 <label for="rol">Rol del usuario</label>
                 <select id="rol">
                     <?php foreach ($roles as $rolItem): ?>
-                        <option value="<?= (int)$rolItem['id_rol']; ?>" <?= (int)$rolItem['id_rol'] === 3 ? 'selected' : ''; ?>>
+                        <option
+                            value="<?= (int)$rolItem['id_rol']; ?>"
+                            data-rol-nombre="<?= htmlspecialchars($rolItem['rol']); ?>"
+                            <?= (int)$rolItem['id_rol'] === 3 ? 'selected' : ''; ?>
+                        >
                             <?= htmlspecialchars($rolItem['rol']); ?>
                         </option>
                     <?php endforeach; ?>
@@ -121,8 +129,17 @@ if ($esAdmin) {
     <!-- PASO 3: Éxito -->
     <section id="step3" class="reg-step">
         <div class="success-anim"><i class="fas fa-check-circle"></i></div>
-        <h2 class="text-center h4 fw-bold">¡Perfil Verificado!</h2>
-        <p class="success-desc">Tu cuenta en SIMU ha sido verificada con éxito. Ya puedes iniciar sesión.</p>
-        <a href="index.php?pg=vlogin" class="btn btn-primary w-100 text-decoration-none">Ir a Iniciar Sesión</a>
+        <h2 id="step3Title" class="text-center h4 fw-bold">¡Perfil Verificado!</h2>
+        <p id="step3Desc" class="success-desc">Tu cuenta en SIMU ha sido verificada con éxito. Ya puedes iniciar sesión.</p>
+        <a href="index.php?pg=<?= $esAdmin ? 'creaUsu' : 'vlogin'; ?>" class="btn btn-primary w-100 text-decoration-none">
+            <?= $esAdmin ? 'Registrar otro usuario' : 'Ir a Iniciar Sesión'; ?>
+        </a>
     </section>
 </div>
+
+<script>
+    window.SIMU_CREA_USU_DATA = {
+        usuariosConductores: <?= json_encode($usuariosConductores, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]'; ?>
+    };
+</script>
+<script src="js/creaUsuConfig.js?v=1"></script>

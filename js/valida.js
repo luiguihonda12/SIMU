@@ -1,9 +1,9 @@
-document.addEventListener('DOMContentLoaded', function() {
-
+function bindPasswordWidget() {
     const toggleIcon = document.getElementById('toggleIcon');
     const passInput = document.getElementById('pass');
 
-    if (toggleIcon && passInput) {
+    if (toggleIcon && passInput && !toggleIcon.dataset.bound) {
+        toggleIcon.dataset.bound = '1';
         toggleIcon.addEventListener('click', function() {
             const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passInput.setAttribute('type', type);
@@ -12,38 +12,50 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    /* Medidor de seguridad de la contraseña */
-    if (passInput) {
-        passInput.addEventListener('input', function() {
-            const val = this.value;
+    if (passInput && !passInput.dataset.strengthBound) {
+        passInput.dataset.strengthBound = '1';
+        const actualizarMedidor = function() {
+            const val = passInput.value;
             const bar = document.getElementById('strengthBar');
             const text = document.getElementById('strengthText');
 
-            if (!bar || !text) return;
+            if (bar && text) {
+                let score = 0;
+                if (val.length >= 6) score += 25;
+                if (val.match(/[A-ZÁÉÍÓÚÜÑ]/)) score += 25;
+                if ((val.match(/\d/g) || []).length >= 2) score += 25;
+                if (val.match(/[!@#$%]/) || val.match(/[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]/)) score += 25;
 
-            let score = 0;
-            if (val.length >= 6) score += 25;
-            if (val.match(/[A-Z]/)) score += 25;
-            if ((val.match(/\d/g) || []).length >= 2) score += 25;
-            if (val.match(/[^a-zA-Z0-9]/)) score += 25;
+                bar.style.width = score + '%';
 
-            bar.style.width = score + '%';
-
-            if (score <= 25) {
-                bar.style.backgroundColor = '#ef4444';
-                text.textContent = 'Seguridad: Baja';
-            } else if (score <= 50) {
-                bar.style.backgroundColor = '#f59e0b';
-                text.textContent = 'Seguridad: Media';
-            } else if (score <= 75) {
-                bar.style.backgroundColor = '#3b82f6';
-                text.textContent = 'Seguridad: Buena';
-            } else {
-                bar.style.backgroundColor = '#22c55e';
-                text.textContent = 'Seguridad: Fuerte';
+                if (score <= 25) {
+                    bar.style.backgroundColor = '#ef4444';
+                    text.textContent = 'Seguridad: Baja';
+                } else if (score <= 50) {
+                    bar.style.backgroundColor = '#f59e0b';
+                    text.textContent = 'Seguridad: Media';
+                } else if (score <= 75) {
+                    bar.style.backgroundColor = '#3b82f6';
+                    text.textContent = 'Seguridad: Buena';
+                } else {
+                    bar.style.backgroundColor = '#22c55e';
+                    text.textContent = 'Seguridad: Fuerte';
+                }
             }
-        });
+
+            if (document.getElementById('reqClave')) {
+                pintarRequisitosClave(val);
+            }
+        };
+
+        passInput.addEventListener('input', actualizarMedidor);
+        actualizarMedidor();
     }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    bindPasswordWidget();
 
     /* ======================================================
        BOTÓN MOSTRAR / OCULTAR CONTRASEÑA
@@ -68,13 +80,15 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ======================================================
        LISTA DE REQUISITOS DE LA CONTRASEÑA EN VIVO
        ====================================================== */
-    const campoConReglas = passInput || document.getElementById('resPassword');
-    if (campoConReglas && document.getElementById('reqClave')) {
-        campoConReglas.addEventListener('input', function() {
+    const resPasswordInput = document.getElementById('resPassword');
+    if (resPasswordInput && document.getElementById('reqClave')) {
+        resPasswordInput.addEventListener('input', function() {
             pintarRequisitosClave(this.value);
         });
-        pintarRequisitosClave(campoConReglas.value);
+        pintarRequisitosClave(resPasswordInput.value);
     }
+
+    initDynamicRoleForm();
 
     /* ======================================================
        CÓDIGO DE VERIFICACIÓN: autofoco entre cajas de 6 dígitos
@@ -212,26 +226,301 @@ function nextStep(step) {
     }
 }
 
+/* ======================================================
+   FORMULARIO DINÁMICO POR ROL (Módulo Crear Cuenta)
+   ====================================================== */
+const creaUsuFormState = {};
+
+function obtenerEsquemaRolActual() {
+    const rolEl = document.getElementById('rol');
+    if (!rolEl || typeof window.simuResolveRoleSchema !== 'function') {
+        return null;
+    }
+
+    let rolNombre = '';
+    if (rolEl.tagName === 'SELECT' && rolEl.selectedIndex >= 0) {
+        const opt = rolEl.options[rolEl.selectedIndex];
+        rolNombre = (opt && opt.dataset && opt.dataset.rolNombre) ? opt.dataset.rolNombre : opt.textContent;
+    }
+
+    return window.simuResolveRoleSchema(rolEl.value, rolNombre);
+}
+
+function capturarEstadoCamposActuales() {
+    const contenedor = document.getElementById('dynamicRoleFields');
+    if (!contenedor) return;
+
+    contenedor.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (el.id) {
+            creaUsuFormState[el.id] = el.value;
+        }
+    });
+
+    const nombre = (creaUsuFormState.nombre || '').trim();
+    const apellidos = (creaUsuFormState.apellidos || '').trim();
+    const completo = (creaUsuFormState.nombre_completo || '').trim();
+
+    if (contenedor.querySelector('#nombre') || contenedor.querySelector('#apellidos')) {
+        const combinado = [nombre, apellidos].filter(Boolean).join(' ').trim();
+        if (combinado !== '') {
+            creaUsuFormState.nombre_completo = combinado;
+        }
+    } else if (contenedor.querySelector('#nombre_completo') && completo !== '') {
+        const partes = completo.split(/\s+/);
+        creaUsuFormState.nombre = partes[0] || '';
+        creaUsuFormState.apellidos = partes.slice(1).join(' ');
+    }
+}
+
+function construirCampoHtml(field, schema) {
+    const wrap = document.createElement('div');
+    wrap.className = 'input-group';
+
+    const label = document.createElement('label');
+    label.setAttribute('for', field.id);
+    label.appendChild(document.createTextNode(field.label + ' '));
+
+    if (field.optionalTag) {
+        const optSpan = document.createElement('span');
+        optSpan.className = 'text-muted font-normal';
+        optSpan.textContent = field.optionalTag;
+        label.appendChild(optSpan);
+    } else if (schema.showRequiredAsterisk && field.required) {
+        const reqSpan = document.createElement('span');
+        reqSpan.className = 'text-danger';
+        reqSpan.textContent = '*';
+        label.appendChild(reqSpan);
+    }
+    wrap.appendChild(label);
+
+    const valorGuardado = creaUsuFormState[field.id];
+    const valorInicial = valorGuardado !== undefined ? valorGuardado : (field.defaultValue !== undefined ? field.defaultValue : '');
+
+    if (field.type === 'select') {
+        const select = document.createElement('select');
+        select.id = field.id;
+        select.name = field.name || field.id;
+        if (field.required) select.required = true;
+
+        if (field.emptyOption) {
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = field.emptyOption;
+            select.appendChild(emptyOpt);
+        }
+
+        let optionsList = Array.isArray(field.options) ? field.options : [];
+        if (field.dynamicOptions === 'usuariosConductores') {
+            const lista = (window.SIMU_CREA_USU_DATA && Array.isArray(window.SIMU_CREA_USU_DATA.usuariosConductores))
+                ? window.SIMU_CREA_USU_DATA.usuariosConductores
+                : [];
+            optionsList = lista.map(function(u) {
+                return { value: String(u.id_usuario), label: u.nombre };
+            });
+        }
+
+        optionsList.forEach(function(opt) {
+            const optionEl = document.createElement('option');
+            if (typeof opt === 'object' && opt !== null) {
+                optionEl.value = String(opt.value);
+                optionEl.textContent = opt.label;
+            } else {
+                optionEl.value = String(opt);
+                optionEl.textContent = String(opt);
+            }
+            if (String(valorInicial) === optionEl.value) {
+                optionEl.selected = true;
+            }
+            select.appendChild(optionEl);
+        });
+
+        wrap.appendChild(select);
+    } else if (field.type === 'password') {
+        const passWrap = document.createElement('div');
+        passWrap.className = 'password-wrapper';
+
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.id = field.id;
+        input.name = field.name || field.id;
+        input.placeholder = field.placeholder || '';
+        input.value = valorInicial;
+        input.autocomplete = 'new-password';
+        if (field.required) input.required = true;
+
+        const eye = document.createElement('i');
+        eye.className = 'fas fa-eye eye-toggle';
+        eye.id = 'toggleIcon';
+
+        passWrap.appendChild(input);
+        passWrap.appendChild(eye);
+        wrap.appendChild(passWrap);
+
+        if (field.passwordStrength) {
+            const meter = document.createElement('div');
+            meter.className = 'strength-meter';
+            const bar = document.createElement('div');
+            bar.id = 'strengthBar';
+            meter.appendChild(bar);
+            wrap.appendChild(meter);
+
+            const stText = document.createElement('small');
+            stText.id = 'strengthText';
+            stText.textContent = 'Seguridad: Baja';
+            wrap.appendChild(stText);
+
+            const ul = document.createElement('ul');
+            ul.className = 'list-unstyled small mt-2 mb-0';
+            ul.id = 'reqClave';
+
+            const criterios = [
+                { id: 'reqLong', text: 'Mínimo 6 caracteres' },
+                { id: 'reqMayus', text: 'Al menos una letra mayúscula' },
+                { id: 'reqNums', text: 'Mínimo 2 números' },
+                { id: 'reqSimb', text: 'Al menos un símbolo (! @ # $ %)' }
+            ];
+
+            criterios.forEach(function(c) {
+                const li = document.createElement('li');
+                li.id = c.id;
+                li.className = 'text-muted';
+                const ic = document.createElement('i');
+                ic.className = 'fas fa-circle-xmark me-1';
+                li.appendChild(ic);
+                li.appendChild(document.createTextNode(c.text));
+                ul.appendChild(li);
+            });
+
+            wrap.appendChild(ul);
+        }
+    } else {
+        const input = document.createElement('input');
+        input.type = field.type || 'text';
+        input.id = field.id;
+        input.name = field.name || field.id;
+        input.placeholder = field.placeholder || '';
+        input.value = valorInicial;
+        if (field.required) input.required = true;
+        wrap.appendChild(input);
+    }
+
+    if (field.helperText) {
+        const help = document.createElement('small');
+        help.className = 'text-muted mt-1';
+        help.textContent = field.helperText;
+        wrap.appendChild(help);
+    }
+
+    return wrap;
+}
+
+function renderRoleFormFields(schema) {
+    const contenedor = document.getElementById('dynamicRoleFields');
+    if (!contenedor || !schema) return;
+
+    contenedor.innerHTML = '';
+
+    let i = 0;
+    while (i < schema.fields.length) {
+        const current = schema.fields[i];
+        if (current.rowGroup) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'input-row';
+            const groupName = current.rowGroup;
+            while (i < schema.fields.length && schema.fields[i].rowGroup === groupName) {
+                rowDiv.appendChild(construirCampoHtml(schema.fields[i], schema));
+                i++;
+            }
+            contenedor.appendChild(rowDiv);
+        } else {
+            contenedor.appendChild(construirCampoHtml(current, schema));
+            i++;
+        }
+    }
+
+    if (schema.hasPassword) {
+        bindPasswordWidget();
+    }
+}
+
+function initDynamicRoleForm() {
+    const contenedor = document.getElementById('dynamicRoleFields');
+    const rolEl = document.getElementById('rol');
+    if (!contenedor || !rolEl || typeof window.simuResolveRoleSchema !== 'function') return;
+
+    const schemaInicial = obtenerEsquemaRolActual();
+    if (schemaInicial) {
+        renderRoleFormFields(schemaInicial);
+    }
+
+    if (rolEl.tagName === 'SELECT') {
+        rolEl.addEventListener('change', function() {
+            capturarEstadoCamposActuales();
+            ocultarError();
+            const nuevoEsquema = obtenerEsquemaRolActual();
+            if (nuevoEsquema) {
+                renderRoleFormFields(nuevoEsquema);
+            }
+        });
+    }
+}
+
 /**
  * CREAR USUARIO (con selección de rol) -> controllers/cUsuario.php
  */
 async function registrarUsuario() {
-    const nombre    = document.getElementById('nombre').value.trim();
-    const apellidos = document.getElementById('apellidos').value.trim();
-    const email     = document.getElementById('email').value.trim();
-    const telefono  = document.getElementById('telefono').value.trim();
-    const pass      = document.getElementById('pass').value;
-    const rol       = document.getElementById('rol').value;
-    const btn       = document.getElementById('btnRegistrar');
+    const rolEl = document.getElementById('rol');
+    const rol = rolEl ? rolEl.value : '3';
+    const btn = document.getElementById('btnRegistrar');
+    const schema = obtenerEsquemaRolActual();
 
-    if (!nombre || !apellidos || !email || !pass) {
-        mostrarError('Todos los campos obligatorios deben estar diligenciados.');
-        return;
-    }
+    const payload = { rol: rol };
 
-    if (document.getElementById('reqClave') && !pintarRequisitosClave(pass)) {
-        mostrarError('La contraseña no cumple con todos los requisitos indicados.');
-        return;
+    if (schema) {
+        for (const field of schema.fields) {
+            const el = document.getElementById(field.id);
+            const val = el ? (field.type === 'password' ? el.value : el.value.trim()) : '';
+
+            if (field.required && val === '') {
+                mostrarError('El campo "' + field.label + '" es obligatorio.');
+                if (el) el.focus();
+                return;
+            }
+
+            if (field.type === 'email' && val !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                mostrarError('El correo electrónico no es válido.');
+                if (el) el.focus();
+                return;
+            }
+
+            payload[field.name || field.id] = val;
+        }
+
+        if (schema.hasPassword) {
+            const passVal = payload.pass || '';
+            if (document.getElementById('reqClave') && !pintarRequisitosClave(passVal)) {
+                mostrarError('La contraseña no cumple con todos los requisitos indicados.');
+                const passEl = document.getElementById('pass');
+                if (passEl) passEl.focus();
+                return;
+            }
+        }
+    } else {
+        const nombre    = document.getElementById('nombre').value.trim();
+        const apellidos = document.getElementById('apellidos').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const telefono  = document.getElementById('telefono').value.trim();
+        const pass      = document.getElementById('pass').value;
+
+        if (!nombre || !apellidos || !email || !pass) {
+            mostrarError('Todos los campos obligatorios deben estar diligenciados.');
+            return;
+        }
+        if (document.getElementById('reqClave') && !pintarRequisitosClave(pass)) {
+            mostrarError('La contraseña no cumple con todos los requisitos indicados.');
+            return;
+        }
+        Object.assign(payload, { nombre, apellidos, email, telefono, pass });
     }
 
     if (btn) btn.disabled = true;
@@ -241,13 +530,22 @@ async function registrarUsuario() {
         const resp = await fetch('controllers/cUsuario.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ nombre, apellidos, email, telefono, pass, rol }).toString()
+            body: new URLSearchParams(payload).toString()
         });
         const json = await resp.json();
 
         if (json.ok) {
+            if (json.skip_verification) {
+                const s3Title = document.getElementById('step3Title');
+                const s3Desc = document.getElementById('step3Desc');
+                if (s3Title) s3Title.textContent = '¡Conductor Registrado!';
+                if (s3Desc) s3Desc.textContent = json.msg || 'El conductor fue registrado correctamente.';
+                nextStep(3);
+                return;
+            }
+
             const correoHidden = document.getElementById('regCorreo');
-            if (correoHidden) correoHidden.value = json.correo || email;
+            if (correoHidden) correoHidden.value = json.correo || payload.email || '';
 
             const hint = document.getElementById('regCodeHint');
             if (hint) {

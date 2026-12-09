@@ -292,7 +292,7 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     <!-- Scripts Bootstrap y Validaciones SIMU -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/code.js?v=4"></script>
-    <script src="js/valida.js?v=3"></script>
+    <script src="js/valida.js?v=4"></script>
 </body>
 
 </html>

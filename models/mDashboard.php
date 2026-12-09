@@ -33,7 +33,7 @@ class mDashboard extends Conexion {
     public function getUsuarios($idRol = null) {
         $con = $this->get_conexion();
 
-        $sql = "SELECT u.id_usuario, u.nombre, u.apellidos, u.correo, r.nombre_del_rol AS rol
+        $sql = "SELECT u.id_usuario, u.nombre, u.apellidos, u.correo, u.telefono, u.estado, u.id_rol, r.nombre_del_rol AS rol
                 FROM usuario u
                 INNER JOIN rol r ON u.id_rol = r.id_rol";
 
