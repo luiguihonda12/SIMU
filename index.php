@@ -81,7 +81,10 @@ $allowedPages = [
     // PQRS
     'detallePQRS' => 'views/vdpqrs.php',
     'gestionPQRS' => 'views/vgpqrs.php',
-    'nuevaPQRS' => 'views/vnpqrs.php'
+    'nuevaPQRS' => 'views/vnpqrs.php',
+    // Políticas de privacidad y tratamiento de datos
+    'politicas' => 'views/vpoliticas.php',
+    'vpoliticas' => 'views/vpoliticas.php'
 ];
 
 
@@ -101,7 +104,9 @@ $paginasPublicas = [
     'vreset',
     'confirmacionFinal',
     'creaUsu',
-    'crearUsuario'
+    'crearUsuario',
+    'politicas',
+    'vpoliticas'
 ];
 
 $paginasConductor = [
@@ -202,7 +207,7 @@ if (!paginaPermitida($pg, $idRol, $paginasPublicas, $paginasConductor, $paginasC
     <!-- Hojas de Estilo del Menú, General y Tema Moderno -->
     <link rel="stylesheet" type="text/css" href="css/menu.css?v=3">
     <link rel="stylesheet" type="text/css" href="css/style.css?v=5">
-    <link rel="stylesheet" type="text/css" href="css/modern.css?v=8">
+    <link rel="stylesheet" type="text/css" href="css/modern.css?v=9">
 
     <!-- Aplica el modo oscuro guardado antes de renderizar (evita parpadeo) -->
     <script>

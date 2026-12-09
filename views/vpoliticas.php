@@ -20,7 +20,7 @@ if (isset($_SESSION['id_usuario'])) {
                     <div class="bg-light text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2 auth-icon-circle">
                         <i class="fas fa-shield-halved"></i>
                     </div>
-                    <h3 class="fw-bold mb-1">Políticas de protección de datos</h3>
+                    <h3 class="fw-bold mb-1">Políticas de Privacidad y Tratamiento de Datos</h3>
                     <p class="text-muted small mb-2">SIMU &ndash; Sistema Integrado de Movilidad Urbana</p>
                     <span class="badge bg-primary-subtle text-primary">Versión 1.0 &middot; Actualizada el 25 de noviembre de 2026</span>
                 </div>
@@ -119,9 +119,11 @@ if (isset($_SESSION['id_usuario'])) {
                     <a href="index.php?pg=<?= htmlspecialchars($paginaVolver, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-primary">
                         <i class="fas fa-arrow-left me-2"></i>Volver
                     </a>
+                    <?php if (isset($_SESSION['id_usuario']) && in_array((int)($_SESSION['id_rol'] ?? 0), [1, 3], true)): ?>
                     <a href="index.php?pg=nuevaPQRS" class="btn btn-outline-primary">
                         <i class="fas fa-comments me-2"></i>Radicar una PQRS
                     </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
