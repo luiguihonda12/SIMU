@@ -13,12 +13,14 @@ $controlador = new Ceditarusu();
 $mensaje = '';
 $tipoMensaje = '';
 
-$id = $_GET['id'] ?? null;
+$idRolSesion = (int)($_SESSION['id_rol'] ?? 0);
+$esCliente = ($idRolSesion === 3);
+$id = ($idRolSesion === 1) ? ($_GET['id'] ?? null) : ($_SESSION['id_usuario'] ?? null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $datos = [
-        'id_usuario' => trim($_POST['id_usuario'] ?? ''),
+        'id_usuario' => ($idRolSesion === 1) ? trim($_POST['id_usuario'] ?? '') : trim((string)($_SESSION['id_usuario'] ?? '')),
         'nombre'     => trim($_POST['nombre'] ?? ''),
         'apellidos'  => trim($_POST['apellidos'] ?? ''),
         'correo'     => trim($_POST['correo'] ?? ''),
@@ -241,7 +243,7 @@ if (!$usuario) {
                     </div>
 
 
-                    <!-- Rol (solo lectura) -->
+                    <?php if (!$esCliente) { ?>
                     <div class="eu-field">
 
                         <label>
@@ -255,6 +257,7 @@ if (!$usuario) {
                         >
 
                     </div>
+                    <?php } ?>
 
                 </div>
 

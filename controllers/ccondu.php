@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/mcondu.php';
+require_once __DIR__ . '/cseguridad_api.php';
 
 class Ccondu
 {
@@ -12,35 +13,55 @@ class Ccondu
 
     public function index()
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        $ctx = simuContextoConductor();
+        $idUsuario = $ctx['idUsuario'];
+        $esConductor = $ctx['esConductor'];
+
+        if (!$ctx['autorizado']) {
+            return [
+                "esConductor" => false,
+                "autorizado" => false,
+                "conductor" => null,
+                "rutas" => [],
+                "listaConductores" => [],
+                "idSeleccionado" => null
+            ];
         }
 
-        $idUsuario = $_SESSION['id_usuario'] ?? null;
-        
-        // Verificar y sincronizar si el usuario actual es conductor pero no está en la tabla conductor
-        if ($idUsuario) {
-            $this->modelo->sincronizarConductorUsuario($idUsuario);
-        }
-
-        $idConductorGet = $_GET['id'] ?? null;
-        
-        // Si pasan un ID por URL, tiene prioridad; si no, busca por el usuario de la sesión
         $conductor = null;
-        if ($idConductorGet) {
-            $conductor = $this->modelo->obtenerConductorPorId($idConductorGet);
-        } elseif ($idUsuario) {
-            $conductor = $this->modelo->obtenerConductorPorUsuario($idUsuario);
-        }
+        $listaConductores = [];
+        $rutas = [];
+        $idConductorGet = $_GET['id'] ?? null;
+        $errorBd = false;
 
-        $rutas = $this->modelo->obtenerRutas();
-        $listaConductores = $this->modelo->listarTodosConductores();
+        try {
+            if ($esConductor) {
+                // El conductor autenticado opera únicamente con su propio perfil;
+                // no se permite seleccionar ni consultar otros conductores.
+                $this->modelo->sincronizarConductorUsuario($idUsuario);
+                $conductor = $this->modelo->obtenerConductorPorUsuario($idUsuario);
+            } else {
+                $listaConductores = $this->modelo->listarTodosConductores();
+                if ($idConductorGet !== null && $idConductorGet !== '') {
+                    $conductor = $this->modelo->obtenerConductorPorId((int)$idConductorGet);
+                } elseif ($idUsuario > 0) {
+                    $conductor = $this->modelo->obtenerConductorPorUsuario($idUsuario);
+                }
+            }
+
+            $rutas = $this->modelo->obtenerRutas((int)($conductor['id'] ?? 0));
+        } catch (Throwable $e) {
+            $errorBd = true;
+        }
 
         return [
+            "esConductor" => $esConductor,
+            "autorizado" => true,
+            "errorBd" => $errorBd,
             "conductor" => $conductor,
             "rutas" => $rutas,
             "listaConductores" => $listaConductores,
-            "idSeleccionado" => $idConductorGet ?? ($conductor['id'] ?? null)
+            "idSeleccionado" => $esConductor ? ($conductor['id'] ?? null) : ($idConductorGet ?: ($conductor['id'] ?? null))
         ];
     }
 }

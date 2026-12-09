@@ -7,6 +7,10 @@ $controlador = new Cdpqrs();
 $mensaje = '';
 $tipoMensaje = '';
 $nuevoId = '';
+$rutaPrefill = trim($_GET['ruta'] ?? '');
+$idRutaPrefill = trim($_GET['id_ruta'] ?? '');
+$categoriaSeleccionada = $_POST['categoria'] ?? ($rutaPrefill !== '' ? 'Ruta y horarios' : '');
+$asuntoValor = $_POST['asunto'] ?? ($rutaPrefill !== '' ? 'Novedad en ' . $rutaPrefill : '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -187,12 +191,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="pqrs-field">
                             <label>Categoría <span class="pqrs-required">*</span></label>
                             <select name="categoria">
-                                <option value="Servicio de transporte">Servicio de transporte</option>
-                                <option value="Ruta y horarios">Ruta y horarios</option>
-                                <option value="Paraderos">Paraderos</option>
-                                <option value="Tarifas">Tarifas</option>
-                                <option value="Conductores">Conductores</option>
-                                <option value="General">General</option>
+                                <option value="Servicio de transporte" <?= $categoriaSeleccionada === 'Servicio de transporte' ? 'selected' : ''; ?>>Servicio de transporte</option>
+                                <option value="Ruta y horarios" <?= $categoriaSeleccionada === 'Ruta y horarios' ? 'selected' : ''; ?>>Ruta y horarios</option>
+                                <option value="Paraderos" <?= $categoriaSeleccionada === 'Paraderos' ? 'selected' : ''; ?>>Paraderos</option>
+                                <option value="Tarifas" <?= $categoriaSeleccionada === 'Tarifas' ? 'selected' : ''; ?>>Tarifas</option>
+                                <option value="Conductores" <?= $categoriaSeleccionada === 'Conductores' ? 'selected' : ''; ?>>Conductores</option>
+                                <option value="General" <?= $categoriaSeleccionada === 'General' ? 'selected' : ''; ?>>General</option>
                             </select>
                         </div>
 
@@ -207,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <div class="pqrs-field">
                             <label>Asunto <span class="pqrs-required">*</span></label>
-                            <input type="text" name="asunto" placeholder="Resumen del motivo de la solicitud">
+                            <input type="text" name="asunto" value="<?= htmlspecialchars($asuntoValor); ?>" placeholder="Resumen del motivo de la solicitud">
                         </div>
 
                         <div class="pqrs-field pqrs-full">

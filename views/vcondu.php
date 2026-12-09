@@ -1,12 +1,16 @@
 <?php
 require_once __DIR__ . '/../controllers/ccondu.php';
-require_once __DIR__ . '/../controllers/cedicon.php';
 
-$controladorConductor = new Ccondu();$controladorEditar = new Cedicon();
+$controladorConductor = new Ccondu();
+$datosConductor = $controladorConductor->index();
 
-$datosConductor =$controladorConductor->index();
-$rutas =$datosConductor["rutas"];
-$listaConductores =$controladorEditar->listarConductores();
+$esConductor = !empty($datosConductor["esConductor"]);
+$autorizado = $datosConductor["autorizado"] ?? true;
+$errorBd = !empty($datosConductor["errorBd"]);
+$conductor = $datosConductor["conductor"] ?? null;
+$rutas = $datosConductor["rutas"] ?? [];
+$listaConductores = $datosConductor["listaConductores"] ?? [];
+$idSeleccionado = $datosConductor["idSeleccionado"] ?? null;
 ?>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -18,28 +22,55 @@ $listaConductores =$controladorEditar->listarConductores();
         <p class="dash-subtitle">Seguimiento en vivo de trayectos, paraderos y telemetría de ruta</p>
     </header>
 
-    <!-- Selector de Conductor -->
-    <div class="card mb-4">
-        <div class="card-body p-3">
-            <div class="row align-items-center">
-                <div class="col-12 col-md-3">
-                    <label for="selectorConductorPrincipal" class="form-label fw-bold text-dark mb-1 mb-md-0">
-                        <i class="fas fa-user-check text-primary me-1"></i> Conductor a cargo:
-                    </label>
-                </div>
-                <div class="col-12 col-md-9">
-                    <select id="selectorConductorPrincipal" class="form-select">
-                        <option value="">-- Seleccione o busque un conductor --</option>
-                        <?php foreach ($listaConductores as$c) { ?>
-                            <option value="<?= $c['id']; ?>">
-                                <?= htmlspecialchars($c['nombre']); ?> (Licencia: <?= htmlspecialchars($c['licencia']); ?>)
-                            </option>
-                        <?php } ?>
-                    </select>
+    <?php if (!$autorizado) { ?>
+        <div class="alert alert-danger shadow-sm" role="alert">
+            <i class="fas fa-lock me-2"></i> No tienes permisos para acceder a este módulo.
+        </div>
+    <?php } elseif ($errorBd) { ?>
+        <div class="alert alert-warning shadow-sm" role="alert">
+            <i class="fas fa-database me-2"></i> No se pudo conectar con la base de datos. Verifica que el servicio <strong>MySQL</strong> esté iniciado en XAMPP.
+        </div>
+    <?php } else { ?>
+
+    <?php if (!$esConductor) { ?>
+        <!-- Selector de Conductor (solo Administrador / Operador) -->
+        <div class="card mb-4">
+            <div class="card-body p-3">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-3">
+                        <label for="selectorConductorPrincipal" class="form-label fw-bold text-dark mb-1 mb-md-0">
+                            <i class="fas fa-user-check text-primary me-1"></i> Conductor a cargo:
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-9">
+                        <select id="selectorConductorPrincipal" class="form-select">
+                            <option value="">-- Seleccione o busque un conductor --</option>
+                            <?php foreach ($listaConductores as $c) { ?>
+                                <option value="<?= $c['id']; ?>" <?= (string)$c['id'] === (string)$idSeleccionado ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($c['nombre']); ?> (Licencia: <?= htmlspecialchars($c['licencia']); ?>)
+                                </option>
+                            <?php } ?>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    <?php } else { ?>
+        <!-- Identificación del conductor autenticado (sin selector de otros conductores) -->
+        <div class="card mb-4">
+            <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-user-check text-primary"></i>
+                    <span class="fw-bold text-dark">Conductor a cargo:</span>
+                    <span class="text-dark"><?= htmlspecialchars($conductor['nombre'] ?? ($_SESSION['usuario'] ?? 'Conductor')); ?></span>
+                </div>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <span>Licencia: <strong><?= htmlspecialchars($conductor['licencia'] ?? 'Sin licencia'); ?></strong></span>
+                    <span class="badge bg-success"><?= htmlspecialchars($conductor['estado'] ?? 'Activo'); ?></span>
+                </div>
+            </div>
+        </div>
+    <?php } ?>
 
     <!-- Selector de Trayecto y Destino -->
     <div class="bg-white p-4 rounded shadow-sm border mb-4">
@@ -60,7 +91,7 @@ $listaConductores =$controladorEditar->listarConductores();
             </div>
             <div class="col-12 col-md-4 text-md-end pt-md-3">
                 <div class="alert alert-info py-2 mb-0 d-inline-block w-100 text-center">
-                    <i class="fas fa-bus me-1"></i> Vehículo: <strong id="vehiculoRuta"><?= htmlspecialchars($rutas[0]["vehiculo"] ?? '-'); ?></strong>
+                    <i class="fas fa-bus me-1"></i> Vehículo: <strong id="vehiculoRuta"><?= htmlspecialchars($rutas[0]["vehiculo"] ?? 'BUS-7892'); ?></strong>
                 </div>
             </div>
         </div>
@@ -70,7 +101,7 @@ $listaConductores =$controladorEditar->listarConductores();
     <div class="row g-4">
         <div class="col-12 col-lg-8">
             <div class="card shadow-sm border-0 h-100">
-                <div id="map" class="w-100 rounded-top" style="min-height: 400px;"></div>
+                <div id="map" class="w-100 rounded-top" style="height: 430px; min-height: 400px;"></div>
                 <div class="card-body bg-light">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fw-bold text-dark small" id="llegando"><i class="fas fa-location-arrow me-1 text-primary"></i> Seleccione una ruta</span>
@@ -121,60 +152,153 @@ $listaConductores =$controladorEditar->listarConductores();
             </div>
         </div>
     </div>
+    <?php } ?>
 </div>
 
+<?php if ($autorizado && !$errorBd) { ?>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-    const rutas = <?= json_encode($rutas, JSON_UNESCAPED_UNICODE); ?>;
+    const rutas = <?= json_encode($rutas, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]'; ?>;
+    const esConductor = <?= json_encode($esConductor); ?>;
+    const conductorAutenticadoId = <?= json_encode($esConductor ? (int)($conductor['id'] ?? 0) : null); ?>;
     const rutaSel = document.getElementById("rutaConductor");
     const paradaSel = document.getElementById("paradaConductor");
     const selectorConductor = document.getElementById("selectorConductorPrincipal");
     const btn = document.getElementById("btnRuta");
-    const map = L.map("map").setView([4.8617, -74.0539], 13);
+    const CENTRO_CHIA = [4.8617, -74.0539];
+    const map = L.map("map").setView(CENTRO_CHIA, 13);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+    setTimeout(() => map.invalidateSize(), 250);
+    window.addEventListener("resize", () => map.invalidateSize());
 
-    let bus = null, linea = null, timer = null, activo = false;
+    let bus = null, linea = null, timer = null, activo = false, extraMarkers = [], cargarToken = 0;
 
     const busIcon = L.divIcon({
         html: '<i class="fas fa-bus text-primary fs-4"></i>',
         className: "",
-        iconSize: [30, 30]
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
     });
 
     const stopIcon = L.divIcon({
         html: '<i class="fas fa-location-dot text-danger fs-5"></i>',
         className: "",
-        iconSize: [25, 25]
+        iconSize: [25, 25],
+        iconAnchor: [12, 24]
     });
 
-    async function lugar(texto) {
-        try {
-            const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(texto + ", Chía, Cundinamarca, Colombia"));
-            const d = await r.json();
-            return d.length ? [+d[0].lat, +d[0].lon] : null;
-        } catch (e) {
-            return null;
+    const destinoIcon = L.divIcon({
+        html: '<i class="fas fa-flag-checkered text-dark fs-5"></i>',
+        className: "",
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+    });
+
+    const geoCache = new Map();
+    const referenciasLocales = {
+        "terminal": [4.8665, -74.0485],
+        "centro": [4.8617, -74.0539],
+        "la caro": [4.8439, -74.0322],
+        "yerbabuena": [4.8350, -74.0065],
+        "pradilla": [4.8645, -74.0435],
+        "samaria": [4.8685, -74.0390],
+        "chilacos": [4.8722, -74.0470],
+        "fagua": [4.8768, -74.0695],
+        "tiquiza": [4.8675, -74.0840],
+        "bojacá": [4.8832, -74.0585],
+        "bojaca": [4.8832, -74.0585],
+        "fonquetá": [4.8520, -74.0735],
+        "fonqueta": [4.8520, -74.0735],
+        "cerca de piedra": [4.8485, -74.0660],
+        "la balsa": [4.8415, -74.0525],
+        "guaymaral": [4.8190, -74.0490],
+        "cajicá": [4.9186, -74.0280],
+        "cajica": [4.9186, -74.0280],
+        "portal 170": [4.7545, -74.0460],
+        "portal 80": [4.7098, -74.1105],
+        "variante": [4.8510, -74.0645],
+        "cota": [4.8105, -74.1018],
+        "parque": [4.8619, -74.0544]
+    };
+
+    function coordenadaRespaldo(texto) {
+        const clave = String(texto || "").trim().toLowerCase();
+        for (const [nombre, coords] of Object.entries(referenciasLocales)) {
+            if (clave.includes(nombre)) return coords;
         }
+        let hash = 0;
+        for (let i = 0; i < clave.length; i++) {
+            hash = ((hash << 5) - hash + clave.charCodeAt(i)) | 0;
+        }
+        const latOffset = ((hash % 80) / 10000) * 1.5;
+        const lngOffset = (((hash >> 4) % 80) / 10000) * 1.5;
+        return [CENTRO_CHIA[0] + latOffset, CENTRO_CHIA[1] + lngOffset];
+    }
+
+    async function lugar(texto) {
+        const consulta = String(texto || "").trim();
+        if (!consulta) return CENTRO_CHIA;
+        const key = consulta.toLowerCase();
+        if (geoCache.has(key)) return geoCache.get(key);
+
+        const intentos = [
+            consulta + ", Chía, Cundinamarca, Colombia",
+            consulta + ", Cundinamarca, Colombia"
+        ];
+        for (const q of intentos) {
+            try {
+                const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
+                if (r.ok) {
+                    const d = await r.json();
+                    if (Array.isArray(d) && d.length > 0) {
+                        const coords = [+d[0].lat, +d[0].lon];
+                        geoCache.set(key, coords);
+                        return coords;
+                    }
+                }
+            } catch (e) {
+                // Continúa al siguiente intento o respaldo local
+            }
+        }
+
+        const fallback = coordenadaRespaldo(consulta);
+        geoCache.set(key, fallback);
+        return fallback;
+    }
+
+    function interpolarPuntos(origen, destino, pasos = 25) {
+        const salida = [];
+        for (let s = 0; s <= pasos; s++) {
+            const t = s / pasos;
+            salida.push([origen[0] + (destino[0] - origen[0]) * t, origen[1] + (destino[1] - origen[1]) * t]);
+        }
+        return salida;
     }
 
     async function carretera(origen, destino) {
         try {
             const url = `https://router.project-osrm.org/route/v1/driving/${origen[1]},${origen[0]};${destino[1]},${destino[0]}?overview=full&geometries=geojson`;
             const r = await fetch(url);
-            const d = await r.json();
-            if (!d.routes?.length) return null;
-            return d.routes[0].geometry.coordinates.map(p => [p[1], p[0]]);
+            if (r.ok) {
+                const d = await r.json();
+                if (d.routes?.length) {
+                    return d.routes[0].geometry.coordinates.map(p => [p[1], p[0]]);
+                }
+            }
         } catch (e) {
-            return null;
+            // Usa interpolación directa si OSRM no responde
         }
+        return interpolarPuntos(origen, destino);
     }
 
     function limpiar() {
         if (timer) clearInterval(timer);
         if (linea) map.removeLayer(linea);
         if (bus) map.removeLayer(bus);
+        extraMarkers.forEach(m => map.removeLayer(m));
+        extraMarkers = [];
         timer = null; linea = null; bus = null; activo = false;
         document.getElementById("progressBar").style.width = "0%";
         document.getElementById("progresoPorcentaje").textContent = "0%";
@@ -185,10 +309,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function cargar() {
+        const token = ++cargarToken;
         limpiar();
         const ruta = rutas.find(r => String(r.id) === String(rutaSel.value));
         if (!ruta) return;
-        document.getElementById("vehiculoRuta").textContent = ruta.vehiculo || "Sin asignar";
+        document.getElementById("vehiculoRuta").textContent = ruta.vehiculo || "BUS-7892";
         document.getElementById("llegando").innerHTML = `<i class="fas fa-location-arrow me-1 text-primary"></i> ${ruta.origen} → ${ruta.destino}`;
         
         paradaSel.innerHTML = '<option value="destino">Destino: ' + ruta.destino + "</option>";
@@ -201,32 +326,56 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        const inicio = await lugar(ruta.origen);
-        const destino = await lugar(ruta.destino);
-
-        if (!inicio || !destino) return;
+        const [inicio, destino] = await Promise.all([
+            lugar(ruta.origen),
+            lugar(ruta.destino)
+        ]);
+        if (token !== cargarToken) return;
 
         ruta.inicioCoords = inicio;
         ruta.destinoCoords = destino;
 
-        bus = L.marker(inicio, { icon: busIcon }).addTo(map);
-        map.fitBounds(L.latLngBounds([inicio, destino]), { padding: [40, 40] });
+        bus = L.marker(inicio, { icon: busIcon }).addTo(map).bindTooltip("Inicio: " + ruta.origen);
+        const destMarker = L.marker(destino, { icon: destinoIcon }).addTo(map).bindTooltip("Destino: " + ruta.destino);
+        extraMarkers.push(destMarker);
+
+        const puntosVista = [inicio, destino];
 
         if (ruta.paradas?.length) {
             for (const p of ruta.paradas) {
-                const c = await lugar(p.ubicacion);
+                const c = await lugar(p.ubicacion || p.nombre);
+                if (token !== cargarToken) return;
                 if (c) {
                     p.coords = c;
-                    L.marker(c, { icon: stopIcon }).addTo(map).bindTooltip(p.nombre);
+                    puntosVista.push(c);
+                    const pm = L.marker(c, { icon: stopIcon }).addTo(map).bindTooltip(p.nombre);
+                    extraMarkers.push(pm);
                 }
             }
         }
+
+        const trazoInicial = await carretera(inicio, destino);
+        if (token !== cargarToken) return;
+        if (trazoInicial && trazoInicial.length > 1) {
+            linea = L.polyline(trazoInicial, { color: "#0d6efd", weight: 4, opacity: 0.55, dashArray: "6, 6" }).addTo(map);
+        }
+
+        map.fitBounds(L.latLngBounds(puntosVista), { padding: [40, 40] });
+        map.invalidateSize();
     }
 
     async function iniciar() {
-        if (!selectorConductor.value) {
-            alert("¡Atención! Debe seleccionar un conductor antes de iniciar el recorrido.");
-            selectorConductor.focus();
+        const conductorIdActivo = esConductor
+            ? conductorAutenticadoId
+            : (selectorConductor ? selectorConductor.value : "");
+
+        if (!conductorIdActivo) {
+            if (!esConductor && selectorConductor) {
+                alert("¡Atención! Debe seleccionar un conductor antes de iniciar el recorrido.");
+                selectorConductor.focus();
+            } else {
+                alert("No se pudo identificar al conductor autenticado para iniciar el recorrido.");
+            }
             return;
         }
 
@@ -256,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activo = true;
         rutaSel.disabled = true;
         paradaSel.disabled = true;
-        selectorConductor.disabled = true;
+        if (selectorConductor) selectorConductor.disabled = true;
 
         btn.className = "btn btn-danger btn-lg w-100 mb-2 shadow-sm py-3 fw-bold";
         btn.innerHTML = '<i class="fas fa-stop me-1"></i> <span>FINALIZAR RUTA</span>';
@@ -300,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
         activo = false;
         rutaSel.disabled = false;
         paradaSel.disabled = false;
-        selectorConductor.disabled = false;
+        if (selectorConductor) selectorConductor.disabled = false;
         btn.className = "btn btn-success btn-lg w-100 mb-2 shadow-sm py-3 fw-bold";
         btn.innerHTML = '<i class="fas fa-play me-1"></i> <span id="textoRuta">INICIAR RUTA</span>';
         document.getElementById("velocidad").textContent = "0 km/h";
@@ -313,3 +462,4 @@ document.addEventListener("DOMContentLoaded", () => {
     if(rutas.length > 0) cargar();
 });
 </script>
+<?php } ?>

@@ -88,11 +88,26 @@ class Mcondu extends Conexion
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function obtenerRutas()
+    public function obtenerRutas($idConductor = 0)
     {
         $con = $this->get_conexion();
+        $placaConductor = null;
+        $idConductor = (int)$idConductor;
+
+        if ($idConductor > 0) {
+            $stBus = $con->prepare("
+                SELECT b.placa
+                FROM conductor c
+                INNER JOIN buseta b ON b.id_buseta = c.id_buseta
+                WHERE c.id_conductor = :idConductor
+                LIMIT 1
+            ");
+            $stBus->execute([':idConductor' => $idConductor]);
+            $placaConductor = $stBus->fetchColumn() ?: null;
+        }
+
         $sql = "SELECT r.id_ruta AS id, r.nombre, r.origen, r.destino, r.horario,
-                       COALESCE(b.placa, 'Sin asignar') AS vehiculo
+                       b.placa AS placa_ruta
                 FROM ruta r
                 LEFT JOIN buseta b ON b.id_ruta = r.id_ruta
                 ORDER BY r.id_ruta DESC";
@@ -102,6 +117,13 @@ class Mcondu extends Conexion
         $rutas = $st->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($rutas as &$ruta) {
+            $placa = $ruta['placa_ruta'] ?: $placaConductor;
+            if (!$placa) {
+                $placa = 'BUS-' . str_pad((string)(7800 + (int)$ruta['id']), 4, '0', STR_PAD_LEFT);
+            }
+            $ruta['vehiculo'] = $placa;
+            unset($ruta['placa_ruta']);
+
             $p = $con->prepare("SELECT id_paradero, nombre, ubicacion FROM paradero WHERE id_ruta = :id ORDER BY id_paradero");
             $p->execute([':id' => $ruta['id']]);
             $ruta['paradas'] = $p->fetchAll(PDO::FETCH_ASSOC);

@@ -37,3 +37,24 @@ function simuExigirSesion()
         simuNoAutorizado('Debes iniciar sesión para realizar esta acción.');
     }
 }
+
+function simuContextoConductor()
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $idUsuario = (int)($_SESSION['id_usuario'] ?? 0);
+    $idRol = (int)($_SESSION['id_rol'] ?? 0);
+    $rolNombre = strtolower(trim((string)($_SESSION['rol'] ?? '')));
+
+    $esConductor = ($idRol === 2 || $rolNombre === 'conductor');
+    $esGestion = ($idRol === 1 || in_array($rolNombre, ['administrador', 'operador'], true));
+
+    return [
+        'idUsuario' => $idUsuario,
+        'esConductor' => $esConductor,
+        'esGestion' => $esGestion,
+        'autorizado' => ($idUsuario > 0 && ($esConductor || $esGestion))
+    ];
+}

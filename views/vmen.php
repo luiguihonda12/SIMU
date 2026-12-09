@@ -13,6 +13,76 @@ $esAdmin = ($idRolSesion === 1);
 $esConductor = ($idRolSesion === 2);
 $esCliente = ($idRolSesion === 3);
 
+$opcionesMenuUsuario = [];
+$paginasMenuUsuarioAbierto = [];
+
+if ($esCliente || $esAdmin) {
+    if (file_exists(__DIR__ . '/../controllers/cmenucli.php')) {
+        require_once __DIR__ . '/../controllers/cmenucli.php';
+        if (class_exists('Cmenucli')) {
+            $cMenuCliSidebar = new Cmenucli();
+            $datMenuCliSidebar = $cMenuCliSidebar->index();
+            $opcionesMenuUsuario = $datMenuCliSidebar['opciones'] ?? [];
+        }
+    }
+
+    if ($esCliente) {
+        foreach ($opcionesMenuUsuario as $opcionUsuario) {
+            foreach ($opcionUsuario['activos'] ?? [] as $paginaActiva) {
+                $paginasMenuUsuarioAbierto[] = $paginaActiva;
+            }
+        }
+    } else {
+        $paginasMenuUsuarioAbierto = [
+            'consultarRutas',
+            'vconsul',
+            'paraderos',
+            'vverpara',
+            'horarios',
+            'vconru',
+            'historialViajes',
+            'vhistovi'
+        ];
+    }
+}
+
+$renderDropdownMenuUsuario = function () use ($opcionesMenuUsuario, $currentPage, $paginasMenuUsuarioAbierto) {
+    if (empty($opcionesMenuUsuario)) {
+        return;
+    }
+    $estaAbierto = in_array($currentPage, $paginasMenuUsuarioAbierto, true);
+    ?>
+    <div class="sidebar-dropdown <?= $estaAbierto ? 'open' : ''; ?>">
+        <button type="button" class="sidebar-dropdown-btn">
+            <span class="nav-item-content">
+                <span class="nav-item-icon">
+                    <i class="fas fa-compass"></i>
+                </span>
+                <span>
+                    Menú Principal
+                </span>
+            </span>
+            <i class="fas fa-chevron-down dropdown-arrow"></i>
+        </button>
+
+        <div class="sidebar-dropdown-content">
+            <?php foreach ($opcionesMenuUsuario as $opcion) {
+                $paginasOpcion = $opcion['activos'] ?? [];
+                $esActiva = in_array($currentPage, $paginasOpcion, true);
+                ?>
+                <a href="<?= htmlspecialchars($opcion['url']); ?>"
+                   class="sidebar-subitem <?= $esActiva ? 'active' : ''; ?>">
+                    <i class="<?= htmlspecialchars($opcion['icono']); ?>"></i>
+                    <span>
+                        <?= htmlspecialchars($opcion['nombre']); ?>
+                    </span>
+                </a>
+            <?php } ?>
+        </div>
+    </div>
+    <?php
+};
+
 ?>
 
 
@@ -58,7 +128,7 @@ $esCliente = ($idRolSesion === 3);
 
 
         <!-- =================================================
-             GENERAL (solo Administrador)
+             GENERAL (Administrador y Cliente)
              ================================================= -->
 
         <?php if ($esAdmin) { ?>
@@ -88,6 +158,48 @@ $esCliente = ($idRolSesion === 3);
                 </span>
 
             </a>
+
+        <?php } ?>
+
+        <?php if ($esCliente) { ?>
+
+            <div class="sidebar-category">
+                General
+            </div>
+
+            <a href="index.php?pg=menuCliente" class="nav-item-link
+            <?= ($currentPage === 'menuCliente') ? 'active' : ''; ?>" title="Inicio">
+
+                <span class="nav-item-content">
+
+                    <span class="nav-item-icon">
+                        <i class="fas fa-home"></i>
+                    </span>
+
+                    <span>
+                        Inicio
+                    </span>
+
+                </span>
+
+            </a>
+
+            <?php foreach ($opcionesMenuUsuario as $opcion) {
+                $paginasOpcion = $opcion['activos'] ?? [];
+                $esActiva = in_array($currentPage, $paginasOpcion, true);
+                $nombreOpcion = $opcion['nombre'] ?? '';
+                ?>
+                <a href="<?= htmlspecialchars($opcion['url']); ?>"
+                   class="nav-item-link <?= $esActiva ? 'active' : ''; ?>"
+                   title="<?= htmlspecialchars($nombreOpcion); ?>">
+                    <span class="nav-item-content">
+                        <span class="nav-item-icon">
+                            <i class="<?= htmlspecialchars($opcion['icono']); ?>"></i>
+                        </span>
+                        <span><?= htmlspecialchars($nombreOpcion); ?></span>
+                    </span>
+                </a>
+            <?php } ?>
 
         <?php } ?>
 
@@ -791,12 +903,16 @@ $esCliente = ($idRolSesion === 3);
 
 
         <!-- =================================================
-             SERVICIOS Y SOPORTE
+             SERVICIOS Y SOPORTE (solo Administrador)
              ================================================= -->
 
-        <div class="sidebar-category">
-            Servicios y Soporte
-        </div>
+        <?php if ($esAdmin) { ?>
+
+            <div class="sidebar-category">
+                Servicios y Soporte
+            </div>
+
+        <?php } ?>
 
 
 
@@ -871,6 +987,16 @@ $esCliente = ($idRolSesion === 3);
                 </div>
 
             </div>
+
+            <!-- =================================================
+                 VISTA USUARIO / CLIENTE (accesible para Administrador)
+                 ================================================= -->
+
+            <div class="sidebar-category">
+                Vista Usuario
+            </div>
+
+            <?php $renderDropdownMenuUsuario(); ?>
 
         <?php } ?>
 
